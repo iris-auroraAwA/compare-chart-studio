@@ -21,7 +21,7 @@
 - **macOS**：前往 [Releases](../../releases/latest) 下载 `.dmg` 或 `.zip`
   - Intel 芯片：`CompareChartStudio-*-mac-x64.dmg`
   - Apple Silicon（M 系列）：`CompareChartStudio-*-mac-arm64.dmg`
-- **Windows**：可在 Releases 中下载便携版 `.exe`（如暂未上传，可使用 `npm run dist:win` 本地构建）
+- **Windows**：前往 [Releases](../../releases/latest) 下载 `CompareChartStudio-*-win-x64.exe` 单文件便携版，双击即用；也可用 `npm run dist:win` 本地构建
 
 ### macOS 首次打开说明
 
