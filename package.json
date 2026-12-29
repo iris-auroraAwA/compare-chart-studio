@@ -1,0 +1,61 @@
+{
+  "name": "compare-chart-studio",
+  "productName": "对比图工坊",
+  "version": "1.3.0",
+  "description": "参数对比图生成器 · 支持联网添加手机、配色与图片，支持 Windows / macOS",
+  "main": "main.js",
+  "author": "iris-aurora",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win portable --x64",
+    "dist:mac": "electron-builder --mac --x64 --arm64"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.workbuddy.comparechart",
+    "productName": "对比图工坊",
+    "copyright": "Copyright © 2026",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "icon.ico",
+      "icon.png",
+      "app/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "compression": "normal",
+    "mac": {
+      "target": ["dmg", "zip"],
+      "category": "public.app-category.productivity",
+      "icon": "build/icon.icns",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "artifactName": "CompareChartStudio-${version}-mac-${arch}.${ext}",
+      "extendInfo": {
+        "CFBundleDisplayName": "对比图工坊",
+        "CFBundleName": "对比图工坊",
+        "NSHumanReadableCopyright": "Copyright © 2026"
+      }
+    },
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "icon.ico",
+      "artifactName": "CompareChartStudio-${version}-win-${arch}.${ext}"
+    }
+  }
+}
