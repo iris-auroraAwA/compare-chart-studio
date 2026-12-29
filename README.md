@@ -1,0 +1,105 @@
+# 对比图工坊 · Compare Chart Studio
+
+把手机/数码产品的参数表，变成一张可直接分享的高清对比图。支持 **Windows / macOS 桌面版**，也可以作为网页版运行。
+
+![示例成图](samples/sample-huawei-series.png)
+
+## 功能
+
+- **联网添加手机**：输入机型 → 选择配色与图片角度 → 一键填入 8 项标准参数并加入对比图
+- **先用中关村，没有再官网**：中关村在线没有精确匹配时，自动回退到品牌官网
+- **已接入官网备用通道**：vivo / iQOO、华为、荣耀、OPPO、Apple
+- **真实示例数据**：默认示例为华为 nova 14 Ultra / nova 15 Ultra / nova 16 / Pura 90，参数与价格来自品牌官方及 ZOL
+- **配色与渲染图**：自动抓取配色，白底/透明渲染图自动抠成透明底并压缩
+- **自由编辑**：2–6 个产品、1–10 个对比项、0–4 条结论标签；支持排序、增删、选中文字多色高亮
+- **主题**：曜石黑、午夜蓝、云母白、雾霭灰；6 种强调色；网格底纹开关
+- **导出**：PNG 1× / 2× / 3×（最高 4800×2700）；配置 JSON 导入导出
+- **本地优先**：所有编辑与图片处理都在本机完成，不上传服务器；自动保存
+
+## 下载
+
+- **macOS**：前往 [Releases](../../releases/latest) 下载 `.dmg` 或 `.zip`
+  - Intel 芯片：`CompareChartStudio-*-mac-x64.dmg`
+  - Apple Silicon（M 系列）：`CompareChartStudio-*-mac-arm64.dmg`
+- **Windows**：可在 Releases 中下载便携版 `.exe`（如暂未上传，可使用 `npm run dist:win` 本地构建）
+
+### macOS 首次打开说明
+
+本项目的 macOS 包未使用 Apple 开发者证书公证，但已做 ad-hoc 签名。首次打开若提示“无法验证开发者”：
+
+1. 打开“应用程序”，右键 `对比图工坊.app` → 选择“打开” → 再点“打开”；或
+2. 在终端执行：
+
+```bash
+xattr -dr com.apple.quarantine "/Applications/对比图工坊.app"
+```
+
+## 本地开发
+
+环境：Node.js 22+（建议），Windows / macOS 均可。
+
+```bash
+npm install
+npm start          # 启动桌面应用（开发模式）
+```
+
+### 打包
+
+```bash
+# Windows 单文件便携版（在 Windows 上执行）
+npm run dist:win
+
+# macOS dmg + zip（必须在 macOS 上执行，CI 使用 macos-14）
+npm run dist:mac
+```
+
+Windows 本地构建若 Electron 下载缓慢，可设置镜像：
+
+```bash
+set ELECTRON_MIRROR=https://cdn.npmmirror.com/binaries/electron/
+```
+
+### GitHub Actions 自动构建 macOS
+
+仓库包含 [`.github/workflows/build-macos.yml`](.github/workflows/build-macos.yml)：
+
+- 推送 `v*` 标签（如 `v1.3.0`）或手动触发 `workflow_dispatch`
+- 在 `macos-14` 上自动构建 Intel x64 与 Apple Silicon arm64 的 `dmg` / `zip`
+- 自动上传构建产物，并在标签构建时创建 GitHub Release
+
+## 项目结构
+
+```text
+.
+├── main.js                     # Electron 主进程（内嵌本地服务、窗口、菜单、导出另存为）
+├── app/
+│   ├── 对比图生成器.html        # 界面 + Canvas 渲染 + 图片处理（单文件）
+│   ├── server.js               # 本地服务：ZOL 查询 + 官网调度 + 图片代理
+│   └── official.js             # 品牌官网备用解析（华为/荣耀/OPPO/Apple）
+├── build/icon.icns             # macOS 图标
+├── icon.ico / icon.png         # Windows / 通用图标
+├── samples/                    # 示例成图
+└── .github/workflows/          # macOS 自动构建
+```
+
+## 联网查询顺序
+
+1. **ZOL 中关村在线**：搜索并精确匹配机型，有结果就直接使用
+2. **品牌官网备用**：中关村没有精确匹配时依次查询
+   - vivo / iQOO：vivo 官网参数页
+   - 华为：华为官网规格页 + 产品页价格/卫星通信
+   - 荣耀：荣耀官网规格页
+   - OPPO：OPPO 官网规格页
+   - Apple：Apple 中国官网技术规格页 + 官方动态价格接口
+3. 官网也没有时，返回中关村模糊结果供手动选择
+
+### 已知边界
+
+- 荣耀、OPPO 官网静态页不提供价格，官网兜底时“参考价格”会显示“暂无数据”
+- 小米/红米、三星、一加、realme、魅族等品牌暂未单独编写官网适配器，仍以中关村为主
+- 参数、配色与价格可能随版本、地区和时间变化，请以品牌官方发布为准
+- 官网图片与参数版权归各品牌所有，本工具仅用于个人学习与信息整理
+
+## 许可
+
+[MIT](LICENSE)
