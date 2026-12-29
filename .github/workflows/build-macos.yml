@@ -12,7 +12,7 @@ permissions:
 jobs:
   build-macos:
     name: Build macOS (x64 + arm64)
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     timeout-minutes: 35
     steps:
       - name: Checkout
