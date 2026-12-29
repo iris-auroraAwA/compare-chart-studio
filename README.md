@@ -49,7 +49,7 @@ npm start          # 启动桌面应用（开发模式）
 # Windows 单文件便携版（在 Windows 上执行）
 npm run dist:win
 
-# macOS dmg + zip（必须在 macOS 上执行，CI 使用 macos-14）
+# macOS dmg + zip（必须在 macOS 上执行，CI 使用 macos-26-intel）
 npm run dist:mac
 ```
 
@@ -64,7 +64,8 @@ set ELECTRON_MIRROR=https://cdn.npmmirror.com/binaries/electron/
 仓库包含 [`.github/workflows/build-macos.yml`](.github/workflows/build-macos.yml)：
 
 - 推送 `v*` 标签（如 `v1.3.0`）或手动触发 `workflow_dispatch`
-- 在 `macos-14` 上自动构建 Intel x64 与 Apple Silicon arm64 的 `dmg` / `zip`
+- 在 `macos-26-intel` 上以矩阵并行构建 Intel x64 与 Apple Silicon arm64 的 `dmg` / `zip`
+- 构建失败时自动清理挂载点并重试（规避 runner 上 dmg 偶发 `Resource busy`）
 - 自动上传构建产物，并在标签构建时创建 GitHub Release
 
 ## 项目结构
