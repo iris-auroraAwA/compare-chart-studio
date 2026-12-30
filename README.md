@@ -16,6 +16,22 @@
 - **导出**：PNG 1× / 2× / 3×（最高 4800×2700）；配置 JSON 导入导出
 - **本地优先**：所有编辑与图片处理都在本机完成，不上传服务器；自动保存
 
+
+## 动效与交互（v1.4）
+
+界面动效移植自 8 个开源动效库的核心思路，全部以原生 CSS / JS 实现（零构建、零依赖）：
+
+| 来源 | 落地内容 |
+|---|---|
+| [gre/bezier-easing](https://github.com/gre/bezier-easing) | JS 侧 `bezierEasing()` 缓动求解器（二分 + Newton-Raphson），统一 `--ease-spring` / `--ease-out-quint` 等曲线 |
+| [motiondivision/motion](https://github.com/motiondivision/motion) | 弹簧曲线、面板/列表错峰入场、弹窗弹簧进出场、画布更新脉冲、行高展开动画、`prefers-reduced-motion` 降级 |
+| [barvian/number-flow](https://github.com/barvian/number-flow) | 底部「N 个产品 · N 个对比项」逐位滚动数字 |
+| [clauderic/dnd-kit](https://github.com/clauderic/dnd-kit) | 产品/对比项列表拖拽排序（把手拖动、占位让位、弹性落位、触屏支持） |
+| [rdev/liquid-glass-react](https://github.com/rdev/liquid-glass-react) | 按钮指针高光跟随、折射内阴影与按压回弹 |
+| [imskyleen/animate-ui](https://github.com/imskyleen/animate-ui) | 侧栏滑动标签 pill（弹簧位移）、磁吸导出按钮 |
+| [DavidHDev/react-bits](https://github.com/DavidHDev/react-bits) | 标题/结果逐字拆字入场、点击涟漪、背景光斑 |
+| [magicuidesign/magicui](https://github.com/magicuidesign/magicui) | 主题卡片边框流光、导出按钮光泽扫过 + 进度条 |
+
 ## 下载
 
 - **macOS**：前往 [Releases](../../releases/latest) 下载 `.dmg` 或 `.zip`
