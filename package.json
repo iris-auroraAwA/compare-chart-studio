@@ -5,7 +5,7 @@
   "description": "参数对比图生成器 · 支持联网添加手机、配色与图片，支持 Windows / macOS",
   "main": "main.js",
   "author": "iris-aurora",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "private": true,
   "scripts": {
     "start": "electron .",
@@ -34,7 +34,10 @@
     "asar": true,
     "compression": "normal",
     "mac": {
-      "target": ["dmg", "zip"],
+      "target": [
+        "dmg",
+        "zip"
+      ],
       "category": "public.app-category.productivity",
       "icon": "build/icon.icns",
       "identity": "-",
@@ -51,7 +54,9 @@
       "target": [
         {
           "target": "portable",
-          "arch": ["x64"]
+          "arch": [
+            "x64"
+          ]
         }
       ],
       "icon": "icon.ico",
