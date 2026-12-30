@@ -119,4 +119,4 @@ set ELECTRON_MIRROR=https://cdn.npmmirror.com/binaries/electron/
 
 ## 许可
 
-[MIT + Commons Clause（MIT-NC）](LICENSE)：个人与商业用途可用，但不得单独出售或再分发本软件本身。
+[MIT + No Capture License](LICENSE)：在 MIT 许可的基础上附加 No Capture 条件——个人与商业用途、修改与分发均可用，但不得将本软件或其产出用于训练 / 微调 / 评估任何 AI、机器学习模型，或抓取数据用于上述目的。
