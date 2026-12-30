@@ -1,7 +1,7 @@
 {
   "name": "compare-chart-studio",
   "productName": "对比图工坊",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "参数对比图生成器 · 支持联网添加手机、配色与图片，支持 Windows / macOS",
   "main": "main.js",
   "author": "iris-aurora",
