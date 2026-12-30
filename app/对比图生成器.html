@@ -551,6 +551,14 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
 
+
+/* 联网机型缩略图标记 + 弹窗内本地上传备选 */
+.thumb-online{box-shadow:inset 0 0 0 1.5px rgba(110,168,255,.55);}
+.thumb-online .thumb-mask{background:rgba(37,74,140,.86);}
+.pm-upload-alt{margin-top:10px;display:inline-flex;align-items:center;gap:5px;border:1px dashed #C9D6EA;background:#F7FAFF;color:#4E6FA8;font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:8px;transition:border-color .18s,background .18s,color .18s,transform .2s var(--ease-spring);}
+.pm-upload-alt:hover{border-color:#8FB2EC;background:#EEF5FF;color:#23509F;}
+.pm-upload-alt:active{transform:scale(.96);}
+
 /* ============ Responsive ============ */
 @media (max-width:1180px){
   .workspace{grid-template-columns:372px minmax(0,1fr);}
@@ -1639,10 +1647,21 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
       if (!p || typeof p !== 'object') return;
       var id = typeof p.id === 'string' && /^[A-Za-z0-9_-]{1,32}$/.test(p.id) && !usedPids[p.id] ? p.id : uid('p');
       usedPids[id] = true;
+      var online = null;
+      if (p.online && typeof p.online === 'object' && typeof p.online.id === 'string' && p.online.id) {
+        online = {
+          id: p.online.id.slice(0, 40),
+          colorCode: String(p.online.colorCode || '').slice(0, 20),
+          colorName: String(p.online.colorName || '').slice(0, 30),
+          sourceName: String(p.online.sourceName || '').slice(0, 30),
+          query: String(p.online.query || '').slice(0, 40)
+        };
+      }
       products.push({
         id: id,
         name: typeof p.name === 'string' ? p.name.slice(0, 40) : ('产品 ' + (i + 1)),
-        image: typeof p.image === 'string' && p.image.indexOf('data:image/') === 0 ? p.image : ''
+        image: typeof p.image === 'string' && p.image.indexOf('data:image/') === 0 ? p.image : '',
+        online: online
       });
     });
     if (products.length < 2) return base;
@@ -2368,9 +2387,9 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
       html += '<div class="product-item glow-card" data-pid="' + p.id + '" style="--i:' + i + '">' +
         '<span class="dnd-handle" title="拖动排序" aria-label="拖动排序" role="button">' + icon('grid', 13) + '</span>' +
         '<div class="thumb-wrap">' +
-          '<button type="button" class="thumb" data-act="upload" title="点击更换产品图" aria-label="更换产品图">' +
+          '<button type="button" class="thumb' + (p.online ? ' thumb-online' : '') + '" data-act="upload" title="' + (p.online ? '更换配色 / 图片（联网机型）' : '点击更换产品图') + '" aria-label="' + (p.online ? '更换配色或图片' : '更换产品图') + '">' +
             (hasImg ? '<img src="' + escapeHtml(p.image) + '" alt="">' : '<span class="thumb-empty">' + icon('image', 18) + '</span>') +
-            '<span class="thumb-mask">' + (hasImg ? '换图' : '上传') + '</span>' +
+            '<span class="thumb-mask">' + (hasImg ? (p.online ? '换色' : '换图') : '上传') + '</span>' +
           '</button>' +
           (hasImg ? '<button type="button" class="thumb-clear" data-act="clear-img" title="移除图片" aria-label="移除图片">' + icon('x', 9) + '</button>' : '') +
         '</div>' +
@@ -2905,6 +2924,7 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
     colorError: '',
     error: '',
     lastAction: null,
+    replacePid: null,
     seq: 0
   };
 
@@ -2990,7 +3010,9 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
       '<div class="pm-offline-icon">' + icon('cloud', 26) + '</div>' +
       '<h4>联网服务还没有启动</h4>' +
       '<p>联网搜索需要一个本地小服务来绕过浏览器的跨域限制。请双击软件目录里的 <b>启动对比图工坊.bat</b>（或在该目录运行 <code>node server.js</code>），启动后会自动打开带联网功能的页面，再回来点击「重新检测」。</p>' +
-      '<div class="pm-offline-actions"><button type="button" class="btn" id="pmRetryOnline">' + icon('refresh', 14) + ' 重新检测</button></div>' +
+      '<div class="pm-offline-actions"><button type="button" class="btn" id="pmRetryOnline">' + icon('refresh', 14) + ' 重新检测</button>' +
+        (phoneModalState.replacePid ? '<button type="button" class="btn" id="pmLocalUpload" style="margin-left:8px">' + icon('image', 14) + ' 改用本地上传图片</button>' : '') +
+      '</div>' +
       '<div class="pm-offline-tip">不想启动服务也可以继续离线使用：关闭本窗口，手动上传图片、填写参数。</div>' +
     '</div>';
   }
@@ -3045,6 +3067,7 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
           '<div class="pm-cands" id="pmCands"></div>' +
           '<div class="pm-color-title"><span>可选配色（有图）</span><span id="pmColorHint">点击切换颜色与图片</span></div>' +
           '<div class="pm-colors" id="pmColors"></div>' +
+          (phoneModalState.replacePid ? '<button type="button" class="pm-upload-alt" id="pmLocalUpload">' + icon('image', 13) + ' 改用本地上传图片</button>' : '') +
         '</div>' +
         '<div class="pm-info">' +
           '<div class="pm-model-row"><h4>' + escapeHtml(d.name) + '</h4><span class="pm-price">' + escapeHtml(d.price || '') + '</span></div>' +
@@ -3140,13 +3163,15 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
 
   function updatePhoneFooter() {
     var st = phoneModalState;
-    var full = state.products.length >= 6;
+    var replaceMode = !!st.replacePid;
+    var full = !replaceMode && state.products.length >= 6;
     var busy = st.processing || st.loadingColor;
-    var ready = st.mode === 'detail' && !!st.detail && !busy && !full;
+    var ready = st.mode === 'detail' && !!st.detail && !busy && !full && (!replaceMode || !!st.selectedImageData);
     if (els.pmAdd) {
       els.pmAdd.disabled = !ready;
       if (full) els.pmAdd.textContent = '已达产品上限';
       else if (busy) els.pmAdd.textContent = st.processing ? '图片处理中…' : '加载配色中…';
+      else if (replaceMode) els.pmAdd.textContent = st.selectedImageData ? '使用这张图片' : '请选择图片';
       else els.pmAdd.textContent = '添加到对比图';
     }
     var src = els.pmSource;
@@ -3277,13 +3302,34 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
   }
 
   /* ---------- 弹窗交互 ---------- */
-  async function openPhoneModal() {
+  async function openPhoneModal(opts) {
+    opts = opts || {};
     closeMenus();
     clearTimeout(phoneModalHideTimer);
+    var st = phoneModalState;
+    st.replacePid = (opts && opts.replacePid) || null;
+    var replaceProd = null;
+    if (st.replacePid) {
+      replaceProd = state.products.find(function (p) { return p.id === st.replacePid; }) || null;
+      if (!replaceProd || !replaceProd.online || !replaceProd.online.id) { st.replacePid = null; replaceProd = null; }
+    }
+    if (els.phoneModalTitle) els.phoneModalTitle.textContent = st.replacePid ? '更换手机图片' : '从网络添加手机';
+    if (els.phoneModalSub) els.phoneModalSub.textContent = st.replacePid
+      ? '为「' + (replaceProd ? replaceProd.name : '该产品') + '」重新选择配色与图片'
+      : '输入机型，自动获取参数、可选配色与对应图片';
     els.phoneModal.hidden = false;
     requestAnimationFrame(function () { els.phoneModal.classList.add('open'); });
     setTimeout(function () { try { els.pmQuery.focus(); } catch (e) {} }, 90);
-    var st = phoneModalState;
+    if (st.replacePid && replaceProd) {
+      st.mode = 'checking-online';
+      renderPhoneBody();
+      var okReplace = onlineReady || await checkOnline();
+      if (els.phoneModal.hidden || st.replacePid !== replaceProd.id) return;
+      if (!okReplace) { st.mode = 'offline'; renderPhoneBody(); return; }
+      els.pmQuery.value = replaceProd.online.query || replaceProd.name || '';
+      await selectPhoneResult(replaceProd.online.id, replaceProd.name, replaceProd.online.colorCode);
+      return;
+    }
     if (st.mode === 'detail' && st.detail) {
       st.processing = false;
       st.loadingColor = false;
@@ -3309,9 +3355,17 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
 
   function closePhoneModal(restoreFocus) {
     if (els.phoneModal.hidden) return;
+    var wasReplace = !!phoneModalState.replacePid;
+    phoneModalState.replacePid = null;
     els.phoneModal.classList.remove('open');
     clearTimeout(phoneModalHideTimer);
-    phoneModalHideTimer = setTimeout(function () { els.phoneModal.hidden = true; }, 190);
+    phoneModalHideTimer = setTimeout(function () {
+      els.phoneModal.hidden = true;
+      if (wasReplace) {
+        if (els.phoneModalTitle) els.phoneModalTitle.textContent = '从网络添加手机';
+        if (els.phoneModalSub) els.phoneModalSub.textContent = '输入机型，自动获取参数、可选配色与对应图片';
+      }
+    }, 190);
     phoneModalState.seq++;
     phoneModalState.processing = false;
     phoneModalState.loadingColor = false;
@@ -3370,7 +3424,7 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
     }
   }
 
-  async function selectPhoneResult(id, title) {
+  async function selectPhoneResult(id, title, preferColor) {
     var st = phoneModalState;
     var seq = ++st.seq;
     st.mode = 'loading-detail';
@@ -3399,13 +3453,18 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
       st.mode = 'detail';
       renderPhoneBody();
       els.pmBody.scrollTop = 0;
-      if (data.colors && data.colors.length) await selectPhoneColor(data.colors[0].code, seq);
+      var colorCode = '';
+      if (data.colors && data.colors.length) {
+        var hit = preferColor && data.colors.some(function (c) { return c.code === preferColor; });
+        colorCode = hit ? preferColor : data.colors[0].code;
+      }
+      if (colorCode) await selectPhoneColor(colorCode, seq);
       else updatePhoneFooter();
     } catch (e) {
       if (seq !== st.seq) return;
       st.mode = 'error';
       st.error = '获取失败：' + (e && e.message ? e.message : '请稍后重试');
-      st.lastAction = function () { selectPhoneResult(id, title); };
+      st.lastAction = function () { selectPhoneResult(id, title, preferColor); };
       renderPhoneBody();
     }
   }
@@ -3550,6 +3609,7 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
     var st = phoneModalState;
     var detail = st.detail;
     if (!detail) return;
+    if (st.replacePid) { applyOnlineReplace(); return; }
     if (state.products.length >= 6) { showToast('最多支持 6 个对比产品，请先移除一个', 'info'); return; }
     if (st.processing || st.loadingColor) return;
     var fields = CANON_FIELDS;
@@ -3568,7 +3628,16 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
     var pid = uid('p');
     var color = null;
     (detail.colors || []).forEach(function (c) { if (c.code === st.selectedColor) color = c; });
-    var product = { id: pid, name: detail.name, image: st.selectedImageData || '' };
+    var product = {
+      id: pid, name: detail.name, image: st.selectedImageData || '',
+      online: {
+        id: detail.id,
+        colorCode: st.selectedColor || '',
+        colorName: color ? color.name : '',
+        sourceName: (detail.source && detail.source.name) || '',
+        query: st.query || ''
+      }
+    };
     state.products.push(product);
 
     if (needsRebuild) {
@@ -3609,6 +3678,32 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
     var prodEl = els.productList.querySelector('.product-item[data-pid="' + pid + '"]');
     if (prodEl) prodEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
     showToast('已添加「' + detail.name + '」' + (color ? ' · ' + color.name : ''));
+  }
+
+  async function applyOnlineReplace() {
+    var st = phoneModalState;
+    var pid = st.replacePid;
+    var detail = st.detail;
+    if (!pid || !detail) return;
+    if (st.processing || st.loadingColor) return;
+    var idx = state.products.findIndex(function (p) { return p.id === pid; });
+    if (idx < 0) { closePhoneModal(true); return; }
+    if (!st.selectedImageData) { showToast('请先选择一张图片', 'info'); return; }
+    var color = null;
+    (detail.colors || []).forEach(function (c) { if (c.code === st.selectedColor) color = c; });
+    var nm = state.products[idx].name || '产品';
+    state.products[idx].image = st.selectedImageData;
+    state.products[idx].online = {
+      id: detail.id,
+      colorCode: st.selectedColor || '',
+      colorName: color ? color.name : '',
+      sourceName: (detail.source && detail.source.name) || '',
+      query: st.query || (state.products[idx].online && state.products[idx].online.query) || ''
+    };
+    closePhoneModal(true);
+    renderProducts();
+    touch();
+    showToast('已更换「' + nm + '」的图片' + (color ? ' · ' + color.name : ''));
   }
 
   function switchSideTab(tab) {
@@ -3663,6 +3758,10 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
       if (idx < 0) return;
       var act = btn.dataset.act;
       if (act === 'upload') {
+        if (state.products[idx].online && state.products[idx].online.id) {
+          openPhoneModal({ replacePid: pid });
+          return;
+        }
         pendingProductId = pid;
         els.fileImage.value = '';
         els.fileImage.click();
@@ -4052,6 +4151,16 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
       var candEl = e.target.closest('.pm-cand');
       if (candEl) { selectPhoneCandidate(Number(candEl.dataset.idx)); return; }
       if (e.target.closest('#pmRetryOnline')) { retryOnlineFromModal(); return; }
+      if (e.target.closest('#pmLocalUpload')) {
+        var lpid = phoneModalState.replacePid;
+        closePhoneModal(true);
+        if (lpid) {
+          pendingProductId = lpid;
+          els.fileImage.value = '';
+          setTimeout(function () { els.fileImage.click(); }, 220);
+        }
+        return;
+      }
       if (e.target.closest('#pmRetryAction')) {
         if (typeof phoneModalState.lastAction === 'function') phoneModalState.lastAction();
         return;
@@ -4102,6 +4211,8 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
     els.toast = document.getElementById('toast');
     els.btnOnlineAdd = document.getElementById('btnOnlineAdd');
     els.phoneModal = document.getElementById('phoneModal');
+    els.phoneModalTitle = document.getElementById('phoneModalTitle');
+    els.phoneModalSub = document.querySelector('#phoneModal .pm-head p');
     els.phoneModalClose = document.getElementById('phoneModalClose');
     els.pmQuery = document.getElementById('pmQuery');
     els.pmSearchBtn = document.getElementById('pmSearchBtn');
