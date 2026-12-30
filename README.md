@@ -119,4 +119,4 @@ set ELECTRON_MIRROR=https://cdn.npmmirror.com/binaries/electron/
 
 ## 许可
 
-[MIT](LICENSE)
+[MIT + Commons Clause（MIT-NC）](LICENSE)：个人与商业用途可用，但不得单独出售或再分发本软件本身。
