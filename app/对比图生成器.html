@@ -374,6 +374,183 @@ button{cursor:pointer;}
 .pm-spec-val{flex:1;min-width:0;color:#2E2B27;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 .pm-note{font-size:11px;color:#8E99A9;line-height:1.55;margin-top:9px;}
 
+
+/* ============ v1.4 Motion layer (bezier-easing / motion spring / liquid glass / magicui / react-bits / animate-ui) ============ */
+:root{
+  --ease-spring:cubic-bezier(.34,1.42,.5,1);
+  --ease-out-quint:cubic-bezier(.22,1,.36,1);
+  --ease-out-expo:cubic-bezier(.16,1,.3,1);
+  --ease-in-out-quart:cubic-bezier(.76,0,.24,1);
+  --ease-out-back:cubic-bezier(.34,1.56,.64,1);
+  --motion-fast:180ms; --motion-mid:320ms; --motion-slow:520ms;
+}
+@keyframes m-fade-up{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+@keyframes m-pop{0%{opacity:0;transform:scale(.92) translateY(6px)}100%{opacity:1;transform:none}}
+@keyframes m-slide-right{from{opacity:0;transform:translate3d(-16px,0,0)}to{opacity:1;transform:none}}
+@keyframes m-slide-left{from{opacity:0;transform:translate3d(16px,0,0)}to{opacity:1;transform:none}}
+@keyframes m-shimmer{0%{background-position:100% 0}100%{background-position:0 0}}
+@keyframes m-beam{0%{offset-distance:0%}100%{offset-distance:100%}}
+@keyframes m-orb{0%,100%{transform:translate3d(0,0,0) scale(1);opacity:.55}50%{transform:translate3d(18px,-12px,0) scale(1.18);opacity:.8}}
+
+/* 背景光斑（react-bits / magicui 渐变光背景的轻量实现） */
+.bg-orbs{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.bg-orbs i{position:absolute;display:block;border-radius:50%;filter:blur(60px);opacity:.5;animation:m-orb 14s var(--ease-in-out-quart) infinite;}
+.bg-orbs i:nth-child(1){width:420px;height:420px;left:-120px;top:-100px;background:radial-gradient(circle,rgba(110,168,255,.55),transparent 65%);}
+.bg-orbs i:nth-child(2){width:360px;height:360px;right:-90px;bottom:-120px;background:radial-gradient(circle,rgba(94,214,194,.38),transparent 65%);animation-delay:-5s;}
+.bg-orbs i:nth-child(3){width:300px;height:300px;left:42%;top:-140px;background:radial-gradient(circle,rgba(185,160,255,.32),transparent 65%);animation-delay:-9s;}
+.app{position:relative;z-index:1;}
+@media (prefers-reduced-motion: reduce){
+  .bg-orbs i{animation:none;}
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
+}
+
+/* 滑动标签（animate-ui / motion layoutId） */
+.side-tabs{position:relative;}
+.side-tab{position:relative;z-index:1;transition:color .22s var(--ease-out-quint);}
+.side-tab.active{background:transparent;box-shadow:none;}
+.tab-pill{position:absolute;z-index:0;top:3px;bottom:3px;left:0;width:0;border-radius:8px;background:#fff;box-shadow:0 1px 3px rgba(30,25,18,.12),0 0 0 1px rgba(30,25,18,.05),0 6px 18px rgba(63,111,216,.12);transition:transform .44s var(--ease-spring),width .44s var(--ease-spring);will-change:transform,width;pointer-events:none;}
+.side-tab-badge{display:inline-block;margin-left:5px;font-size:10px;font-weight:800;color:var(--ui-accent-ink);background:#E3EDFF;border-radius:5px;padding:0 4px;line-height:1.5;vertical-align:1px;}
+
+/* 液体玻璃顶栏按钮（liquid-glass-react 思路：高光 + 折射内阴影 + 弹性） */
+.btn{position:relative;overflow:hidden;isolation:isolate;transition:background .2s var(--ease-out-quint),border-color .2s var(--ease-out-quint),box-shadow .24s var(--ease-out-quint),transform .16s var(--ease-spring);}
+.btn::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(120px 60px at var(--lgx,50%) var(--lgy,0%),rgba(255,255,255,.55),transparent 70%);opacity:0;transition:opacity .25s ease;pointer-events:none;}
+.btn:hover::before{opacity:1;}
+.btn:active{transform:scale(.965);}
+.btn.primary{background:linear-gradient(180deg,#2A2D33,#1B1F27);box-shadow:0 1px 0 rgba(255,255,255,.16) inset,0 6px 18px rgba(15,18,26,.28);}
+.btn.primary::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 -8px 14px rgba(0,0,0,.22);pointer-events:none;}
+.btn.primary:hover{transform:translateY(-1px);box-shadow:0 1px 0 rgba(255,255,255,.2) inset,0 10px 24px rgba(15,18,26,.34);}
+.btn.primary:hover .kbd-badge{background:#6E9BF0;transition:background .25s var(--ease-out-quint);}
+/* 光泽扫过（magicui shine-border / shimmer button） */
+.btn.shine::after{content:"";position:absolute;inset:-40% -60%;background:linear-gradient(105deg,transparent 40%,rgba(255,255,255,.22) 50%,transparent 60%);transform:translateX(-130%);transition:transform .8s var(--ease-out-expo);pointer-events:none;}
+.btn.shine:hover::after{transform:translateX(130%);}
+.btn.primary .kbd-badge{transition:transform .25s var(--ease-spring),background .2s;}
+.btn.primary:hover .kbd-badge{transform:scale(1.08);}
+.btn.exporting .kbd-badge{animation:m-pulse 1s ease-in-out infinite;}
+@keyframes m-pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.14);opacity:.75}}
+
+/* 磁吸（animate-ui magnetic button）：由 JS 设置 --mx/--my */
+.magnetic{transition:transform .34s var(--ease-spring),background .2s,border-color .2s,box-shadow .24s;}
+.magnetic.mag-on{transition:transform .08s linear,background .2s,border-color .2s,box-shadow .24s;}
+
+/* 侧栏卡片错峰入场 + 悬停微抬 */
+.panel-card{animation:m-fade-up .5s var(--ease-out-quint) both;animation-delay:calc(var(--i,0) * 55ms);transition:border-color .2s,box-shadow .28s var(--ease-out-quint),transform .28s var(--ease-out-quint);}
+.panel-card:hover{border-color:#D2DEF0;box-shadow:0 8px 24px rgba(40,70,130,.08);}
+.theme-card,.accent-btn,.seg-btn{transition:border-color .2s var(--ease-out-quint),box-shadow .26s var(--ease-out-quint),transform .22s var(--ease-spring),background .2s;}
+.theme-card:hover,.seg-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(40,70,130,.10);}
+.theme-card:active,.seg-btn:active,.accent-btn:active{transform:scale(.96);}
+.theme-card.active{box-shadow:0 0 0 2px rgba(31,32,34,.08),0 8px 20px rgba(40,70,130,.12);}
+.accent-btn:hover{transform:translateY(-2px) scale(1.06);}
+.accent-btn.active{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--ui-accent),0 6px 14px rgba(63,111,216,.28);}
+.seg-btn.active{box-shadow:0 6px 16px rgba(20,22,28,.22);}
+
+/* 产品/对比项列表：拖拽排序（dnd-kit 思路）+ 弹簧落位 */
+.product-item,.row-item{animation:m-slide-right .42s var(--ease-out-quint) both;animation-delay:calc(var(--i,0) * 40ms);}
+.row-item{animation-name:m-fade-up;}
+.product-item:active{cursor:grabbing;}
+.product-item,.row-item{position:relative;}
+.dnd-handle{flex:none;width:18px;height:26px;display:flex;align-items:center;justify-content:center;color:#B3BFCF;cursor:grab;touch-action:none;border-radius:6px;transition:color .18s,background .18s;}
+.dnd-handle:hover{color:#5C6779;background:#EEF3F9;}
+.dnd-handle:active{cursor:grabbing;}
+.dnd-dragging{position:fixed !important;z-index:999 !important;pointer-events:none;margin:0 !important;box-shadow:0 18px 40px rgba(20,30,50,.28),0 0 0 1px rgba(63,111,216,.28) !important;border-radius:11px;opacity:.96;transform-origin:center;transition:none !important;animation:none !important;cursor:grabbing;}
+.dnd-placeholder{border:1.5px dashed #9DB8E8 !important;background:#F1F6FF !important;box-shadow:none !important;animation:none !important;}
+.dnd-placeholder > *{visibility:hidden;}
+.dnd-shift{transition:transform .3s var(--ease-spring);}
+.row-item.dnd-shifting{transition:transform .3s var(--ease-spring);}
+body.dnd-active{user-select:none;-webkit-user-select:none;cursor:grabbing;}
+body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
+
+/* 对比项展开（motion height spring 用 JS 驱动） */
+.row-body{overflow:hidden;transition:height .34s var(--ease-out-quint),opacity .28s var(--ease-out-quint);}
+.row-item.expanded{animation:none;}
+.row-summary .row-chevron{transition:transform .34s var(--ease-spring),color .2s;}
+.row-index{transition:transform .3s var(--ease-spring),background .2s,color .2s;}
+.row-item:hover .row-index{transform:scale(1.08);}
+.icon-btn{transition:background .18s,color .18s,transform .2s var(--ease-spring);}
+.icon-btn:active{transform:scale(.9);}
+
+/* 数字滚动（number-flow） */
+.num-flow{display:inline-flex;align-items:baseline;gap:2px;font-variant-numeric:tabular-nums;}
+.num-flow .nf-digit{display:inline-block;overflow:hidden;height:1em;line-height:1;vertical-align:baseline;position:relative;}
+.num-flow .nf-strip{display:flex;flex-direction:column;will-change:transform;transition:transform .56s var(--ease-out-expo);}
+.num-flow .nf-strip span{display:block;height:1em;line-height:1;}
+.num-flow .nf-sep{display:inline-block;line-height:1;opacity:.75;}
+
+/* 拆分文字入场（react-bits Split Text） */
+.split-char{display:inline-block;will-change:transform,opacity;animation:m-char-in .62s var(--ease-out-back) both;animation-delay:calc(var(--ci,0) * 26ms);}
+@keyframes m-char-in{0%{opacity:0;transform:translate3d(0,46%,0) rotate(6deg) scale(.86)}100%{opacity:1;transform:none}}
+
+/* 卡片光晕 / 边框流光（magicui border-beam） */
+.glow-card{position:relative;}
+.glow-card::after{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1px;background:linear-gradient(120deg,rgba(110,168,255,.0),rgba(110,168,255,.65),rgba(94,214,194,.55),rgba(110,168,255,0));background-size:220% 220%;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .35s var(--ease-out-quint);pointer-events:none;animation:m-beamflow 3.4s linear infinite;}
+.glow-card:hover::after{opacity:1;}
+@keyframes m-beamflow{0%{background-position:0% 50%}100%{background-position:220% 50%}}
+
+/* 离线/联网按钮的流光与磁吸感 */
+.online-btn{position:relative;overflow:hidden;transition:border-color .22s,box-shadow .3s var(--ease-out-quint),transform .24s var(--ease-spring);}
+.online-btn::after{content:"";position:absolute;top:0;left:-60%;width:45%;height:100%;background:linear-gradient(100deg,transparent,rgba(110,168,255,.22),transparent);transform:skewX(-16deg);animation:m-sweep 4.6s var(--ease-in-out-quart) infinite;pointer-events:none;}
+@keyframes m-sweep{0%{left:-70%}55%{left:130%}100%{left:130%}}
+.online-btn:hover{transform:translateY(-1px);}
+.online-btn .online-ico{transition:transform .34s var(--ease-spring);}
+.online-btn:hover .online-ico{transform:scale(1.08) rotate(-4deg);}
+
+/* 弹窗（motion spring 进出场，由 JS 控 class） */
+.modal-card,.phone-modal{will-change:transform,opacity;}
+.phone-backdrop{opacity:0;transition:opacity .22s ease;}
+.phone-backdrop.open{opacity:1;}
+.phone-modal{transform:translateY(22px) scale(.95);opacity:0;transition:transform .46s var(--ease-spring),opacity .3s var(--ease-out-quint);}
+.phone-backdrop.open .phone-modal{transform:none;opacity:1;}
+.modal-card{transform:translateY(16px) scale(.94);opacity:0;transition:transform .42s var(--ease-spring),opacity .26s var(--ease-out-quint);}
+.modal-backdrop.open .modal-card{transform:none;opacity:1;}
+
+/* 弹窗结果列表错峰入场 */
+.pm-result,.pm-color,.pm-spec-row{animation:m-fade-up .42s var(--ease-out-quint) both;animation-delay:calc(var(--i,0) * 34ms);}
+.pm-result{transition:border-color .18s,background .18s,box-shadow .26s var(--ease-out-quint),transform .22s var(--ease-spring);}
+.pm-result:hover{transform:translateY(-2px);}
+.pm-result:active{transform:scale(.985);}
+.pm-color{transition:border-color .18s,background .18s,transform .2s var(--ease-spring),box-shadow .22s;}
+.pm-color:hover{transform:translateY(-1px);}
+.pm-color:active{transform:scale(.96);}
+
+/* 预览画布入场与“已更新”脉冲 */
+#previewCanvas{animation:m-pop .52s var(--ease-out-quint) both;}
+#previewCanvas.pulse{animation:m-canvas-pulse .36s var(--ease-out-quint);}
+@keyframes m-canvas-pulse{0%{box-shadow:0 30px 70px -20px rgba(20,32,52,.42),0 0 0 0 rgba(63,111,216,.42)}100%{box-shadow:0 30px 70px -20px rgba(20,32,52,.42),0 0 0 18px rgba(63,111,216,0)}}
+
+/* toast 弹性入场 */
+.toast{transform:translate(-50%,18px) scale(.94);opacity:0;transition:opacity .22s var(--ease-out-quint),transform .42s var(--ease-spring);}
+.toast.show{opacity:1;transform:translate(-50%,0) scale(1);}
+
+/* 顶部导出按钮的进度条（导出时） */
+.btn.primary .btn-progress{position:absolute;left:0;bottom:0;height:2px;width:0;background:linear-gradient(90deg,#6EA8FF,#93C5FD);border-radius:0 2px 2px 0;transition:width .2s linear;pointer-events:none;}
+
+
+/* 涟漪（react-bits click effect） */
+.ripple{position:absolute;border-radius:50%;pointer-events:none;transform:translate3d(0,0,0) scale(0);background:radial-gradient(circle,rgba(110,168,255,.34),rgba(110,168,255,.08) 55%,transparent 70%);animation:m-ripple .58s var(--ease-out-expo) forwards;z-index:0;}
+@keyframes m-ripple{to{transform:translate3d(0,0,0) scale(1);opacity:0}}
+/* 对比项展开内容入场 */
+@keyframes m-expand{from{opacity:0;transform:translate3d(0,-8px,0)}to{opacity:1;transform:none}}
+.row-body{animation:m-expand .34s var(--ease-out-quint) both;}
+/* 侧栏步骤徽章微交互 */
+.step-badge{transition:transform .28s var(--ease-spring),background .2s;}
+.panel-card:hover .step-badge{transform:translateY(-1px) scale(1.05);}
+/* 缩略图悬停轻抬 */
+.thumb{transition:transform .28s var(--ease-spring),border-color .2s,box-shadow .2s;}
+.product-item:hover .thumb{transform:scale(1.05);}
+/* 顶部栏品牌微光 */
+.brand-mark{transition:transform .4s var(--ease-spring);}
+.brand:hover .brand-mark{transform:rotate(-6deg) scale(1.06);}
+/* 行/产品悬浮 */
+.row-item:hover{box-shadow:0 4px 14px rgba(40,70,130,.07);}
+/* 保存状态点呼吸 */
+@keyframes m-breathe{0%,100%{box-shadow:0 0 0 0 rgba(79,174,98,.35)}50%{box-shadow:0 0 0 5px rgba(79,174,98,0)}}
+.save-dot{animation:m-breathe 2.6s ease-in-out infinite;}
+.save-dot.saving{animation:m-breathe .9s ease-in-out infinite;}
+/* 弹窗内规格行入场 */
+.pm-spec-row{animation:m-fade-up .4s var(--ease-out-quint) both;}
+
+
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
 /* ============ Responsive ============ */
 @media (max-width:1180px){
   .workspace{grid-template-columns:372px minmax(0,1fr);}
@@ -431,6 +608,7 @@ button{cursor:pointer;}
 </style>
 </head>
 <body>
+<div class="bg-orbs" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="app" id="app">
   <header class="topbar">
     <div class="brand">
@@ -494,10 +672,11 @@ button{cursor:pointer;}
           <button type="button" class="menu-item danger" data-config="reset"><span class="ico" data-icon="refresh" data-size="15"></span>恢复示例模板</button>
         </div>
       </div>
-      <button type="button" class="btn primary" id="btnExportPng">
+      <button type="button" class="btn primary shine" id="btnExportPng">
         <span class="ico" data-icon="download" data-size="15"></span>
         <span id="exportBtnLabel">导出 PNG</span>
         <span class="kbd-badge" id="exportScaleBadge">2×</span>
+        <span class="btn-progress" id="btnExportProgress" aria-hidden="true"></span>
       </button>
     </div>
   </header>
@@ -505,6 +684,7 @@ button{cursor:pointer;}
   <main class="workspace">
     <aside class="sidebar">
       <div class="side-tabs" role="tablist">
+        <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
         <button type="button" class="side-tab active" data-tab="content" role="tab" aria-selected="true">内容编辑</button>
         <button type="button" class="side-tab" data-tab="style" role="tab" aria-selected="false">外观与导出</button>
       </div>
@@ -777,12 +957,428 @@ button{cursor:pointer;}
   var toastTimer = null;
   var saveTimer = null;
   var hlHintTimer = null;
+
   var renderQueued = false;
 
   var imageCache = new Map();
   var roundCache = new Map();
   var mCanvas = document.createElement('canvas');
   var mctx = mCanvas.getContext('2d');
+
+  /* ============================================================
+   *  Motion 引擎 v1.4
+   *  移植/借鉴：gre/bezier-easing（缓动求解）、motion（弹簧振荡）、
+   *  gre/bezier-easing 同源算法用于所有 JS 驱动动画
+   * ============================================================ */
+  function bezierEasing(x1, y1, x2, y2) {
+    // 等价于 gre/bezier-easing：二分 + Newton-Raphson 求解 x(t)=x
+    var lx = clamp01(x1), ly = clamp01(y1), rx = clamp01(x2), ry = clamp01(y2);
+    function A(a1, a2) { return 1 - 3 * a2 + 3 * a1; }
+    function B(a1, a2) { return 3 * a2 - 6 * a1; }
+    function C(a1) { return 3 * a1; }
+    function calcBezier(t, a1, a2) { return ((A(a1, a2) * t + B(a1, a2)) * t + C(a1)) * t; }
+    function getSlope(t, a1, a2) { return 3 * A(a1, a2) * t * t + 2 * B(a1, a2) * t + C(a1); }
+    return function (x) {
+      if (x <= 0) return 0;
+      if (x >= 1) return 1;
+      var t = x;
+      for (var i = 0; i < 8; i++) {
+        var xr = calcBezier(t, lx, rx) - x;
+        if (Math.abs(xr) < 1e-6) break;
+        var d = getSlope(t, lx, rx);
+        if (Math.abs(d) < 1e-6) break;
+        t -= xr / d;
+      }
+      return calcBezier(Math.max(0, Math.min(1, t)), ly, ry);
+    };
+  }
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+  var EASE = {
+    spring: bezierEasing(0.34, 1.42, 0.5, 1),
+    outQuint: bezierEasing(0.22, 1, 0.36, 1),
+    outExpo: bezierEasing(0.16, 1, 0.3, 1),
+    outBack: bezierEasing(0.34, 1.56, 0.64, 1),
+    inOutQuart: bezierEasing(0.76, 0, 0.24, 1)
+  };
+  var reduceMotion = false;
+  try { reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+
+  // motion 风格弹簧：从 0 到 1 带阻尼振荡（用于数字滚动/展开）
+  function springStep(p, damping, stiffness) {
+    // 简化解析：p∈[0,1] 映射到欠阻尼弹簧位置
+    var d = damping || 14, k = stiffness || 170;
+    var w = Math.sqrt(k);
+    var zeta = d / (2 * Math.sqrt(k));
+    if (zeta >= 1) return 1 - Math.exp(-w * p) * (1 + w * p);
+    var wd = w * Math.sqrt(1 - zeta * zeta);
+    return 1 - Math.exp(-zeta * w * p) * (Math.cos(wd * p) + (zeta * w / wd) * Math.sin(wd * p));
+  }
+
+  /* ---------- number-flow：逐位滚动的数字 ---------- */
+  function numberFlow(el, value, opts) {
+    if (!el) return;
+    opts = opts || {};
+    var target = Math.round(Number(value) || 0);
+    if (reduceMotion) { el.textContent = String(target); el.__nf = target; return; }
+    var from = el.__nf === undefined ? target : el.__nf;
+    if (from === target && el.__nfBuilt) { return; }
+    el.__nf = target;
+    if (from === target && !el.__nfBuilt) {
+      // 首次渲染：先滚入（从 0 起）
+      from = 0;
+    }
+    var len = Math.max(String(Math.round(from)).length, String(target).length, 1);
+    var html = '<span class="num-flow" aria-label="' + target + '">';
+    for (var i = 0; i < len; i++) {
+      var strip = '';
+      for (var k = 0; k < 10; k++) strip += '<span>' + k + '</span>';
+      html += '<span class="nf-digit"><span class="nf-strip">' + strip + '</span></span>';
+    }
+    html += '</span>';
+    el.innerHTML = html;
+    el.__nfBuilt = true;
+    var strips = el.querySelectorAll('.nf-strip');
+    var dur = opts.duration || 760;
+    var t0 = performance.now();
+    cancelAnimationFrame(el.__nfRaf || 0);
+    function frame(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(2, -10 * p); // easeOutExpo
+      if (p >= 1) e = 1;
+      var cur = from + (target - from) * e;
+      for (var i2 = 0; i2 < strips.length; i2++) {
+        var place = Math.pow(10, strips.length - 1 - i2);
+        var v = (cur / place) % 10;
+        if (v < 0) v = 0;
+        strips[i2].style.transform = 'translateY(' + (-v * 10).toFixed(2) + '%)';
+      }
+      if (p < 1) el.__nfRaf = requestAnimationFrame(frame);
+      else {
+        el.setAttribute('aria-label', String(target));
+        for (var q = 0; q < strips.length; q++) {
+          var pq = Math.pow(10, strips.length - 1 - q);
+          var dig = Math.floor(target / pq) % 10;
+          strips[q].style.transform = 'translateY(' + (-dig * 10) + '%)';
+        }
+      }
+    }
+    el.__nfRaf = requestAnimationFrame(frame);
+  }
+
+  /* ---------- rAF 通用缓动（motion.animate 简化版） ---------- */
+  function animateValue(from, to, dur, ease, onFrame, onDone) {
+    if (reduceMotion) { onFrame(to); if (onDone) onDone(); return; }
+    var t0 = performance.now();
+    function tick(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      onFrame(from + (to - from) * ease(p));
+      if (p < 1) requestAnimationFrame(tick);
+      else if (onDone) onDone();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- Split Text：把元素文字拆成逐字入场（react-bits） ---------- */
+  function splitTextIn(el, text, opts) {
+    if (!el) return;
+    opts = opts || {};
+    el.textContent = text;
+    if (reduceMotion) return;
+    var chars = Array.from(text);
+    var frag = document.createDocumentFragment();
+    chars.forEach(function (ch, i) {
+      if (ch === ' ') { frag.appendChild(document.createTextNode(' ')); return; }
+      var sp = document.createElement('span');
+      sp.className = 'split-char';
+      sp.style.setProperty('--ci', String(i));
+      sp.textContent = ch;
+      frag.appendChild(sp);
+    });
+    el.textContent = '';
+    el.appendChild(frag);
+  }
+
+  /* ---------- 数字上升：stageInfo / exportInfo（number-flow） ---------- */
+  function pulseCanvas() {
+    var cv = els.previewCanvas;
+    if (!cv || reduceMotion) return;
+    cv.classList.remove('pulse');
+    void cv.offsetWidth;
+    cv.classList.add('pulse');
+  }
+
+  /* ---------- ripple：按钮点击涟漪（react-bits click effect） ---------- */
+  function bindRipple() {
+    var targets = document.querySelectorAll('.btn, .online-btn, .add-btn, .mini-btn, .icon-btn, .theme-card, .seg-btn, .tab-item');
+    Array.prototype.forEach.call(targets, function (el) {
+      if (el.__rippleBound) return;
+      el.__rippleBound = true;
+      el.addEventListener('pointerdown', function (e) {
+        if (reduceMotion) return;
+        var r = el.getBoundingClientRect();
+        var size = Math.max(r.width, r.height) * 2;
+        var x = (e.clientX || r.left + r.width / 2) - r.left;
+        var y = (e.clientY || r.top + r.height / 2) - r.top;
+        var sp = document.createElement('span');
+        sp.className = 'ripple';
+        sp.style.width = sp.style.height = size + 'px';
+        sp.style.left = (x - size / 2) + 'px';
+        sp.style.top = (y - size / 2) + 'px';
+        if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+        el.appendChild(sp);
+        setTimeout(function () { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 600);
+      });
+    });
+  }
+
+  /* ---------- 磁吸按钮（animate-ui magnetic） ---------- */
+  function bindMagnetic() {
+    if (reduceMotion) return;
+    var nodes = document.querySelectorAll('.magnetic');
+    Array.prototype.forEach.call(nodes, function (el) {
+      if (el.__magBound) return;
+      el.__magBound = true;
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect();
+        var mx = (e.clientX - (r.left + r.width / 2)) / r.width;
+        var my = (e.clientY - (r.top + r.height / 2)) / r.height;
+        el.classList.add('mag-on');
+        el.style.transform = 'translate3d(' + (mx * 10).toFixed(2) + 'px,' + (my * 7).toFixed(2) + 'px,0)';
+      });
+      el.addEventListener('pointerleave', function () {
+        el.classList.remove('mag-on');
+        el.style.transform = '';
+      });
+    });
+  }
+
+  /* ---------- 液体玻璃按钮：指针高光跟随 ---------- */
+  function bindLiquidGlass() {
+    if (reduceMotion) return;
+    var nodes = document.querySelectorAll('.btn');
+    Array.prototype.forEach.call(nodes, function (el) {
+      if (el.__lgBound) return;
+      el.__lgBound = true;
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect();
+        var x = ((e.clientX - r.left) / r.width * 100).toFixed(1);
+        var y = ((e.clientY - r.top) / r.height * 100).toFixed(1);
+        el.style.setProperty('--lgx', x + '%');
+        el.style.setProperty('--lgy', y + '%');
+      });
+    });
+  }
+
+  /* ---------- 滑动标签 pill（animate-ui sliding tabs） ---------- */
+  function moveTabPill() {
+    var pill = els.tabPill;
+    if (!pill || !els.sideTabs || !els.sideTabs.length) return;
+    var active = null;
+    els.sideTabs.forEach(function (b) { if (b.classList.contains('active')) active = b; });
+    if (!active) return;
+    var parent = active.parentNode.getBoundingClientRect();
+    var r = active.getBoundingClientRect();
+    pill.style.width = r.width + 'px';
+    pill.style.transform = 'translateX(' + (r.left - parent.left) + 'px)';
+  }
+
+  /* ---------- 弹窗进出场（motion spring 思路） ---------- */
+  function openModal(backdrop) {
+    if (!backdrop) return;
+    backdrop.hidden = false;
+    backdrop.__closeTimer && clearTimeout(backdrop.__closeTimer);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { backdrop.classList.add('open'); }); });
+  }
+  function closeModal(backdrop, cb) {
+    if (!backdrop) return;
+    backdrop.classList.remove('open');
+    clearTimeout(backdrop.__closeTimer);
+    backdrop.__closeTimer = setTimeout(function () { backdrop.hidden = true; if (cb) cb(); }, 320);
+  }
+
+  /* ---------- 对比项展开/收起：高度弹性动画 ---------- */
+  function animateRowExpand(rowEl, fromExpanded, toExpanded, done) {
+    if (!rowEl) { if (done) done(); return; }
+    if (reduceMotion) { if (done) done(); return; }
+    var body = rowEl.querySelector('.row-body');
+    if (!body) { if (done) done(); return; }
+    if (!toExpanded) {
+      // 收起：把当前高度固定后动画到 0
+      var h = body.scrollHeight;
+      body.style.height = h + 'px';
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          body.style.height = '0px';
+          body.style.opacity = '0';
+        });
+      });
+      setTimeout(function () { if (done) done(); }, 340);
+      return;
+    }
+    // 展开：从 0 到内容高度
+    body.style.height = '0px';
+    body.style.opacity = '0';
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () {
+        var target = body.scrollHeight;
+        body.style.height = target + 'px';
+        body.style.opacity = '1';
+        setTimeout(function () {
+          body.style.height = 'auto';
+          body.style.transition = 'opacity .28s cubic-bezier(.22,1,.36,1)';
+          if (done) done();
+        }, 350);
+      });
+    });
+  }
+
+  /* ---------- 拖拽排序（dnd-kit sortable 思路：占位 + 平滑让位 + 弹簧落位） ---------- */
+  function bindSortable(container, kind) {
+    if (!container || container.__srtBound) return;
+    container.__srtBound = true;
+    container.addEventListener('pointerdown', function (e) {
+      var handle = e.target.closest('.dnd-handle');
+      if (!handle) return;
+      var item = handle.closest(kind === 'products' ? '.product-item' : '.row-item');
+      if (!item) return;
+      if (e.button !== undefined && e.button !== 0) return;
+      e.preventDefault();
+      startSort(container, kind, item, handle, e);
+    });
+  }
+  function startSort(container, kind, item, handle, e) {
+    var isProd = kind === 'products';
+    var sel = isProd ? '.product-item' : '.row-item';
+    var items = Array.prototype.slice.call(container.querySelectorAll(sel));
+    var fromIdx = items.indexOf(item);
+    if (fromIdx < 0) return;
+    var rects = items.map(function (el) { return el.getBoundingClientRect(); });
+    var dragRect = rects[fromIdx];
+    var offsetX = e.clientX - dragRect.left;
+    var offsetY = e.clientY - dragRect.top;
+    var startY = e.clientY, startX = e.clientX;
+    var started = false, toIdx = fromIdx;
+
+    var ph = document.createElement('div');
+    ph.className = sel.slice(1) + ' dnd-placeholder';
+    ph.style.height = dragRect.height + 'px';
+    ph.style.marginBottom = isProd ? '7px' : '8px';
+    ph.style.borderRadius = '11px';
+    var ghost = null;
+
+    function idxForY(y) {
+      var best = fromIdx, bestD = Infinity;
+      for (var i = 0; i < rects.length; i++) {
+        var mid = rects[i].top + rects[i].height / 2;
+        // 被拖项自身跳过（它的位置由占位符表示）
+        var d = Math.abs(y - mid);
+        if (i === fromIdx) d -= 4;
+        if (d < bestD) { bestD = d; best = i; }
+      }
+      return best;
+    }
+    function onMove(ev) {
+      if (!started) {
+        if (Math.abs(ev.clientY - startY) < 4 && Math.abs(ev.clientX - startX) < 4) return;
+        started = true;
+        document.body.classList.add('dnd-active');
+        container.insertBefore(ph, item);
+        item.style.display = 'none';
+        ghost = item.cloneNode(true);
+        ghost.classList.add('dnd-dragging');
+        ghost.style.width = dragRect.width + 'px';
+        ghost.style.height = dragRect.height + 'px';
+        ghost.style.left = dragRect.left + 'px';
+        ghost.style.top = rects[fromIdx].top + 'px';
+        ghost.style.animation = 'none';
+        document.body.appendChild(ghost);
+        handle.releasePointerCapture && handle.releasePointerCapture(ev.pointerId);
+      }
+      ev.preventDefault && ev.preventDefault();
+      var dy = ev.clientY - startY;
+      ghost.style.transform = 'translate3d(0,' + dy.toFixed(1) + 'px,0) rotate(.5deg) scale(1.012)';
+      toIdx = idxForY(ev.clientY);
+      // 重新排列占位符，让其他项用弹性过渡滑到位
+      items.forEach(function (el) { if (el !== item) el.style.transition = 'transform .28s cubic-bezier(.34,1.42,.5,1)'; });
+      if (toIdx > fromIdx) {
+        var after = items[toIdx];
+        if (after.nextSibling) container.insertBefore(ph, after.nextSibling);
+        else container.appendChild(ph);
+      } else if (toIdx < fromIdx) {
+        container.insertBefore(ph, items[toIdx]);
+      }
+      // 占位符自身也做轻微位置反馈
+      var pr = ph.getBoundingClientRect();
+      ph.style.transform = 'translate3d(0,' + ((pr.top - (rects[fromIdx].top + dy)) * 0).toFixed(1) + 'px,0)';
+    }
+    function onUp(ev) {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', onUp);
+      document.removeEventListener('pointercancel', onUp);
+      document.body.classList.remove('dnd-active');
+      if (!started || !ghost) return;
+      isProd; // no-op
+      // 计算最终索引：占位符当前在所有项中的视觉顺序
+      var all = Array.prototype.slice.call(container.children);
+      // 计算占位符在“项目序列”中的位置
+      var phIndex = 0;
+      all.forEach(function (el) {
+        if (el === ph) return;
+        if (el === item && item.style.display === 'none') return;
+        if (el.matches && el.matches(sel)) phIndex++;
+        if (el === ph) phIndex += 0;
+      });
+      // 上面的循环按 DOM 顺序计数 ph 之前的项
+      phIndex = 0;
+      for (var i = 0; i < all.length; i++) {
+        if (all[i] === ph) break;
+        if (all[i] === item) continue;
+        if (all[i].matches && all[i].matches(sel)) phIndex++;
+      }
+      var finalIdx = phIndex;
+      // 目标位置
+      var destRect = ph.getBoundingClientRect();
+      ghost.style.transition = 'transform .3s cubic-bezier(.34,1.42,.5,1), opacity .22s ease';
+      ghost.style.transform = 'translate3d(0,' + (destRect.top - rects[fromIdx].top).toFixed(1) + 'px,0) scale(1)';
+      ghost.style.opacity = '0';
+      setTimeout(function () {
+        if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
+        if (ph.parentNode) ph.parentNode.removeChild(ph);
+        item.style.display = '';
+        items.forEach(function (el) { el.style.transition = ''; });
+        applySort(kind, items, fromIdx, finalIdx);
+      }, 290);
+    }
+    document.addEventListener('pointermove', onMove, { passive: false });
+    document.addEventListener('pointerup', onUp);
+    document.addEventListener('pointercancel', onUp);
+  }
+  function applySort(kind, items, fromIdx, toIdx) {
+    if (toIdx === fromIdx) return;
+    if (kind === 'products') {
+      var ids = items.map(function (el) { return el.dataset.pid; });
+      var dragged = ids.splice(fromIdx, 1)[0];
+      ids.splice(toIdx, 0, dragged);
+      var map = {}; state.products.forEach(function (p) { map[p.id] = p; });
+      var next = ids.map(function (id) { return map[id]; }).filter(Boolean);
+      if (next.length === state.products.length) {
+        state.products = next;
+        renderProducts(); renderRows(); touch();
+        showToast('已调整产品顺序', 'info');
+      }
+    } else {
+      var rids = items.map(function (el) { return el.dataset.rid; });
+      var rDrag = rids.splice(fromIdx, 1)[0];
+      rids.splice(toIdx, 0, rDrag);
+      var rmap = {}; state.rows.forEach(function (r) { rmap[r.id] = r; });
+      var rnext = rids.map(function (id) { return rmap[id]; }).filter(Boolean);
+      if (rnext.length === state.rows.length) {
+        state.rows = rnext;
+        renderRows(); touch();
+        showToast('已调整对比项顺序', 'info');
+      }
+    }
+  }
 
   /* ============================================================
    *  基础工具
@@ -1739,7 +2335,12 @@ button{cursor:pointer;}
 
   function updateStageInfo() {
     if (!els.stageInfo || !state) return;
-    els.stageInfo.textContent = state.products.length + ' 个产品 · ' + state.rows.length + ' 个对比项';
+    var key = state.products.length + '|' + state.rows.length;
+    if (els.stageInfo.__key === key) return;
+    els.stageInfo.__key = key;
+    els.stageInfo.innerHTML = '<span class="sr-only">' + state.products.length + ' 个产品 · ' + state.rows.length + ' 个对比项</span><span aria-hidden="true"><span id="nfProd"></span> 个产品 · <span id="nfRow"></span> 个对比项</span>';
+    numberFlow(document.getElementById('nfProd'), state.products.length, { duration: 700 });
+    numberFlow(document.getElementById('nfRow'), state.rows.length, { duration: 700 });
   }
 
   function updateExportUI() {
@@ -1764,7 +2365,8 @@ button{cursor:pointer;}
     for (var i = 0; i < state.products.length; i++) {
       var p = state.products[i];
       var hasImg = !!p.image;
-      html += '<div class="product-item" data-pid="' + p.id + '">' +
+      html += '<div class="product-item glow-card" data-pid="' + p.id + '" style="--i:' + i + '">' +
+        '<span class="dnd-handle" title="拖动排序" aria-label="拖动排序" role="button">' + icon('grid', 13) + '</span>' +
         '<div class="thumb-wrap">' +
           '<button type="button" class="thumb" data-act="upload" title="点击更换产品图" aria-label="更换产品图">' +
             (hasImg ? '<img src="' + escapeHtml(p.image) + '" alt="">' : '<span class="thumb-empty">' + icon('image', 18) + '</span>') +
@@ -1846,8 +2448,9 @@ button{cursor:pointer;}
           '</div>' +
         '</div>';
       }
-      html += '<div class="row-item' + (open ? ' expanded' : '') + '" data-rid="' + row.id + '">' +
+      html += '<div class="row-item' + (open ? ' expanded' : '') + '" data-rid="' + row.id + '" style="--i:' + idx + '">' +
         '<div class="row-summary" role="button" tabindex="0" aria-expanded="' + open + '">' +
+        '<span class="dnd-handle" title="拖动排序" aria-label="拖动排序" role="button">' + icon('grid', 13) + '</span>' +
           '<span class="row-index">' + String(idx + 1).padStart(2, '0') + '</span>' +
           '<span class="row-name">' + escapeHtml(row.label || '未命名对比项') + '</span>' +
           (open ? '' : '<span class="row-preview">' + escapeHtml(getRowPreview(row)) + '</span>') +
@@ -1862,13 +2465,27 @@ button{cursor:pointer;}
     activeTextarea = null;
   }
 
+  function renderRowsAnimated(openId) {
+    renderRows();
+    if (!openId) return;
+    var el = els.rowList.querySelector('.row-item[data-rid="' + openId + '"]');
+    if (!el) return;
+    var body = el.querySelector('.row-body');
+    if (body) {
+      body.style.height = 'auto';
+      body.style.opacity = '1';
+    }
+    requestAnimationFrame(function () { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+    bindRipple();
+  }
+
   function renderChips() {
     if (!state.chips.length) {
       els.chipList.innerHTML = '<div class="empty-hint">暂无结论标签。可以添加一句话总结，例如「续航优先：nova 16 Ultra」。</div>';
     } else {
       var html = '';
       for (var i = 0; i < state.chips.length; i++) {
-        html += '<div class="chip-item">' +
+        html += '<div class="chip-item" style="--i:' + i + '">' +
           '<span class="chip-bullet"></span>' +
           '<input class="text-input chip-input" data-idx="' + i + '" value="' + escapeHtml(state.chips[i]) + '" maxlength="40" placeholder="例如：续航优先：nova 16 Ultra" autocomplete="off">' +
           '<button type="button" class="icon-btn danger-hover chip-del" data-idx="' + i + '" title="删除标签" aria-label="删除标签">' + icon('x', 13) + '</button>' +
@@ -1885,11 +2502,11 @@ button{cursor:pointer;}
     var light = isLightTheme(state.theme);
     var curAccent = ACCENTS.find(function (a) { return a.id === state.accentId; }) || ACCENTS[0];
 
-    var themeCards = Object.keys(THEMES).map(function (key) {
+    var themeCards = Object.keys(THEMES).map(function (key, ki) {
       var th = THEMES[key];
       var isLight = isLightTheme(key);
       var swAccent = isLight ? '#2F66C4' : '#6EA8FF';
-      return '<button type="button" class="theme-card' + (key === state.theme ? ' active' : '') + '" data-theme="' + key + '">' +
+      return '<button type="button" class="theme-card glow-card' + (key === state.theme ? ' active' : '') + '" data-theme="' + key + '" style="--i:' + ki + '">' +
         '<span class="theme-swatch" style="background:' + th.bg + ';border-color:' + th.line + '">' +
           '<span style="background:' + th.cell + ';opacity:.82"></span>' +
           '<span style="background:' + swAccent + ';width:58%;opacity:.95"></span>' +
@@ -1911,28 +2528,28 @@ button{cursor:pointer;}
     }).join('');
 
     els.paneStyle.innerHTML =
-      '<section class="panel-card">' +
+      '<section class="panel-card" style="--i:0">' +
         '<div class="card-head"><div class="card-title"><span class="step-badge">STYLE</span>配色主题</div><span class="card-hint">点击切换</span></div>' +
         '<div class="theme-grid">' + themeCards + '</div>' +
       '</section>' +
-      '<section class="panel-card">' +
+      '<section class="panel-card" style="--i:1">' +
         '<div class="card-head"><div class="card-title"><span class="step-badge">ACCENT</span>强调色</div></div>' +
         '<div class="accent-row">' + accentBtns + '<span class="accent-current">当前：' + curAccent.name + '</span></div>' +
         '<div class="info-line"><span class="ico">' + icon('info', 14) + '</span><span>强调色用于标题高亮、重点数据和底部标签；青、绿、红、紫、蓝可在文本高亮栏选用。</span></div>' +
       '</section>' +
-      '<section class="panel-card">' +
+      '<section class="panel-card" style="--i:2">' +
         '<div class="card-head"><div class="card-title"><span class="step-badge">DETAIL</span>画面细节</div></div>' +
         '<div class="toggle-row">' +
           '<div class="toggle-text"><div class="toggle-title">网格底纹</div><div class="toggle-desc">在背景上叠加细网格，增加质感与层次</div></div>' +
           '<label class="switch"><input type="checkbox" id="gridToggle"' + (state.showGrid ? ' checked' : '') + '><span></span></label>' +
         '</div>' +
       '</section>' +
-      '<section class="panel-card">' +
+      '<section class="panel-card" style="--i:3">' +
         '<div class="card-head"><div class="card-title"><span class="step-badge">EXPORT</span>导出设置</div></div>' +
         '<div class="seg">' + seg + '</div>' +
         '<div class="info-line"><span class="ico">' + icon('download', 14) + '</span><span id="exportInfo">导出尺寸 ' + (W * state.exportScale) + ' × ' + (H * state.exportScale) + ' px · PNG</span></div>' +
       '</section>' +
-      '<section class="panel-card">' +
+      '<section class="panel-card" style="--i:4">' +
         '<div class="card-head"><div class="card-title"><span class="step-badge">DATA</span>配置与备份</div></div>' +
         '<div class="data-actions">' +
           '<button type="button" class="btn" data-action="export-json">' + icon('download', 14) + ' 导出配置</button>' +
@@ -2213,6 +2830,8 @@ button{cursor:pointer;}
     var prev = labelEl.textContent;
     labelEl.textContent = '正在生成…';
     els.btnExportPng.disabled = true;
+    els.btnExportPng.classList.add('exporting');
+    if (els.btnExportProgress) { els.btnExportProgress.style.transition = 'none'; els.btnExportProgress.style.width = '12%'; requestAnimationFrame(function () { els.btnExportProgress.style.transition = 'width .5s cubic-bezier(.16,1,.3,1)'; els.btnExportProgress.style.width = '78%'; }); }
     try {
       var waits = state.products.map(function (p) { return p.image ? ensureImage(p.image) : Promise.resolve(null); });
       await Promise.all(waits);
@@ -2235,7 +2854,10 @@ button{cursor:pointer;}
     } finally {
       exporting = false;
       els.btnExportPng.disabled = false;
+      els.btnExportPng.classList.remove('exporting');
+      if (els.btnExportProgress) { els.btnExportProgress.style.width = '100%'; setTimeout(function () { els.btnExportProgress.style.transition = 'opacity .25s'; els.btnExportProgress.style.opacity = '0'; setTimeout(function () { els.btnExportProgress.style.width = '0'; els.btnExportProgress.style.opacity = '1'; els.btnExportProgress.style.transition = 'none'; }, 260); }, 220); }
       labelEl.textContent = prev;
+      pulseCanvas();
     }
   }
 
@@ -2383,7 +3005,7 @@ button{cursor:pointer;}
       '</div>';
     }
     var rows = st.results.map(function (r, i) {
-      return '<button type="button" class="pm-result" data-idx="' + i + '">' +
+      return '<button type="button" class="pm-result" data-idx="' + i + '" style="--i:' + i + '">' +
         '<span class="pm-result-icon">' + icon('phone', 19) + '</span>' +
         '<span class="pm-result-main">' +
           '<span class="pm-result-name">' + escapeHtml(r.title) + '</span>' +
@@ -2456,8 +3078,8 @@ button{cursor:pointer;}
     if (st.mode !== 'detail' || !st.detail) return;
     var colorsEl = document.getElementById('pmColors');
     if (colorsEl) {
-      colorsEl.innerHTML = (st.detail.colors || []).map(function (c) {
-        return '<button type="button" class="pm-color' + (c.code === st.selectedColor ? ' active' : '') + '" data-code="' + escapeHtml(c.code) + '" title="' + escapeHtml(c.name) + '">' +
+      colorsEl.innerHTML = (st.detail.colors || []).map(function (c, idx) {
+        return '<button type="button" class="pm-color' + (c.code === st.selectedColor ? ' active' : '') + '" data-code="' + escapeHtml(c.code) + '" title="' + escapeHtml(c.name) + '" style="--i:' + idx + '">' +
           '<i style="background:' + escapeHtml(c.hex) + '"></i>' + escapeHtml(c.name) + '</button>';
       }).join('');
     }
@@ -3001,7 +3623,8 @@ button{cursor:pointer;}
     els.paneContent.classList.toggle('active', tab === 'content');
     els.paneStyle.classList.toggle('active', tab === 'style');
     if (tab === 'style') renderStyleTab();
-    requestAnimationFrame(function () { els.sideScroll.scrollTop = tabScroll[tab] || 0; });
+    moveTabPill();
+    requestAnimationFrame(function () { moveTabPill(); els.sideScroll.scrollTop = tabScroll[tab] || 0; });
   }
 
   /* ============================================================
@@ -3098,14 +3721,49 @@ button{cursor:pointer;}
     els.rowList.addEventListener('click', function (e) {
       var summary = e.target.closest('.row-summary');
       if (summary) {
+        if (e.target.closest('.dnd-handle')) return;
         var item = summary.closest('.row-item');
         if (!item) return;
         var rid = item.dataset.rid;
-        expandedRowId = (expandedRowId === rid) ? null : rid;
-        renderRows();
-        if (expandedRowId) {
-          var el = els.rowList.querySelector('.row-item[data-rid="' + expandedRowId + '"]');
-          if (el) requestAnimationFrame(function () { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+        var prevId = expandedRowId;
+        var willOpen = prevId !== rid;
+        // 若已有展开项：先动画收起它
+        if (prevId && prevId !== rid) {
+          var prevEl = els.rowList.querySelector('.row-item[data-rid="' + prevId + '"]');
+          expandedRowId = willOpen ? rid : null;
+          if (prevEl) {
+            prevEl.classList.remove('expanded');
+            var pb = prevEl.querySelector('.row-body');
+            if (pb) {
+              pb.style.height = pb.scrollHeight + 'px';
+              pb.style.opacity = '1';
+              requestAnimationFrame(function () {
+                requestAnimationFrame(function () {
+                  pb.style.height = '0px';
+                  pb.style.opacity = '0';
+                });
+              });
+            }
+            setTimeout(function () { renderRowsAnimated(rid); }, 300);
+          } else {
+            renderRowsAnimated(rid);
+          }
+          return;
+        }
+        if (willOpen) {
+          if (prevId === rid) { expandedRowId = null; item.classList.remove('expanded'); var ob = item.querySelector('.row-body'); if (ob) { ob.style.height = ob.scrollHeight + 'px'; ob.style.opacity = '1'; requestAnimationFrame(function () { requestAnimationFrame(function () { ob.style.height = '0px'; ob.style.opacity = '0'; }); }); } setTimeout(function () { renderRowsAnimated(null); }, 300); return; }
+          expandedRowId = rid;
+          renderRowsAnimated(rid);
+        } else {
+          expandedRowId = null;
+          item.classList.remove('expanded');
+          var cb = item.querySelector('.row-body');
+          if (cb) {
+            cb.style.height = cb.scrollHeight + 'px';
+            cb.style.opacity = '1';
+            requestAnimationFrame(function () { requestAnimationFrame(function () { cb.style.height = '0px'; cb.style.opacity = '0'; }); });
+          }
+          setTimeout(function () { renderRowsAnimated(null); }, 300);
         }
         return;
       }
@@ -3411,6 +4069,8 @@ button{cursor:pointer;}
     els.exportBtnLabel = document.getElementById('exportBtnLabel');
     els.exportScaleBadge = document.getElementById('exportScaleBadge');
     els.sideTabs = Array.prototype.slice.call(document.querySelectorAll('.side-tab'));
+    els.tabPill = document.getElementById('tabPill');
+    els.btnExportProgress = document.getElementById('btnExportProgress');
     els.sideScroll = document.getElementById('sideScroll');
     els.paneContent = document.getElementById('paneContent');
     els.paneStyle = document.getElementById('paneStyle');
@@ -3455,7 +4115,18 @@ button{cursor:pointer;}
   function init() {
     cacheEls();
     hydrateIcons();
+    Array.prototype.forEach.call(document.querySelectorAll('#paneContent .panel-card'), function (c, i) { c.style.setProperty('--i', String(i)); });
     bindStaticEvents();
+    bindRipple();
+    bindMagnetic();
+    bindLiquidGlass();
+    bindSortable(els.productList, 'products');
+    bindSortable(els.rowList, 'rows');
+    els.btnExportPng.classList.add('magnetic');
+    els.btnExportPng.classList.add('magnetic');
+    bindMagnetic();
+    requestAnimationFrame(moveTabPill);
+    window.addEventListener('resize', function () { moveTabPill(); });
 
     var raw = null, dirty = false;
     try {
