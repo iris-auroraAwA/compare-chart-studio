@@ -707,6 +707,71 @@ function fallbackNameFromTitle(titlePrefix) {
   return s;
 }
 
+/* ============================================================
+ *  官网补全：ZOL 缺少无线充电 / 卫星 / 特色功能时，用品牌官网补齐
+ * ============================================================ */
+function splitFeatStr(v) {
+  return String(v || '').split(/\s*·\s*/).map(function (x) { return x.trim(); }).filter(function (x) { return x && x !== '暂无数据'; });
+}
+function mergeOfficialIntoCanonical(zol, off, notes) {
+  if (!zol || !off) return;
+  var mk = function (v) { return { value: v, markup: v }; };
+  // 电池/充电：ZOL 缺无线充电时用官网版本（官网含完整有线+无线）
+  var zolBat = (zol.battery && zol.battery.value) || '';
+  var offBat = (off.battery && off.battery.value) || '';
+  var hasWireless = function (s) { return /无线|MagSafe|Qi\s*无线/i.test(String(s || '')); };
+  if (offBat && offBat !== '暂无数据' && ((!hasWireless(zolBat) && hasWireless(offBat)) || zolBat === '暂无数据')) {
+    zol.battery = { value: offBat, markup: (off.battery && off.battery.markup) || offBat };
+    notes.push('电池/充电由品牌官网补全');
+  }
+  // 卫星通信
+  var badSat = function (v) { return !v || v === '暂无数据' || v === '不支持'; };
+  var zolSat = (zol.satellite && zol.satellite.value) || '';
+  var offSat = (off.satellite && off.satellite.value) || '';
+  if (badSat(zolSat) && !badSat(offSat)) {
+    zol.satellite = { value: offSat, markup: (off.satellite && off.satellite.markup) || offSat };
+    notes.push('卫星通信由品牌官网补全');
+  }
+  // 特色功能：合并并按 IP → 卫星 → 其余 排序，最多 6 项
+  var zf = splitFeatStr(zol.features && zol.features.value);
+  var of = splitFeatStr(off.features && off.features.value);
+  if (of.length) {
+    var merged = zf.slice();
+    of.forEach(function (item) {
+      if (!merged.some(function (y) { return y === item || y.indexOf(item) >= 0 || item.indexOf(y) >= 0; })) merged.push(item);
+    });
+    var isIp = function (x) { return /^IP\s?\d{2}/i.test(x); };
+    var isSat = function (x) { return /卫星/.test(x); };
+    var ordered = merged.filter(isIp).concat(merged.filter(isSat), merged.filter(function (x) { return !isIp(x) && !isSat(x); }));
+    var seen = {};
+    ordered = ordered.filter(function (x) { if (seen[x]) return false; seen[x] = 1; return true; }).slice(0, 6);
+    if (ordered.join(' · ') !== zf.join(' · ')) {
+      zol.features = mk(ordered.join(' · '));
+      notes.push('特色功能由品牌官网补全');
+    }
+  }
+  // 处理器 / 系统 / 屏幕 / 影像兜底
+  var fill = function (key, label) {
+    var cur = (zol[key] && zol[key].value) || '';
+    var nv = (off[key] && off[key].value) || '';
+    if ((!cur || cur === '暂无数据' || cur === '官方未公布') && nv && nv !== '暂无数据') {
+      zol[key] = { value: nv, markup: (off[key] && off[key].markup) || nv };
+      notes.push(label + '由品牌官网补全');
+    }
+  };
+  fill('cpu', '处理器'); fill('os', '系统'); fill('screen', '屏幕');
+}
+
+async function enrichWithOfficial(canonical, modelName, notes) {
+  try {
+    var res = await official.searchOfficial(modelName);
+    var first = res && res.results && res.results[0];
+    if (!first) return;
+    var off = await official.getDetail(first.id);
+    if (off && off.canonical) mergeOfficialIntoCanonical(canonical, off.canonical, notes);
+  } catch (e) { /* 官网不可用时保持 ZOL 数据 */ }
+}
+
 async function getPhoneDetail(id) {
   id = String(id || '').replace(/[^\d]/g, '');
   if (!id) throw new Error('缺少机型编号');
@@ -772,6 +837,15 @@ async function getPhoneDetail(id) {
       satelliteOverride: satelliteOverride,
       satelliteChecked: needSatellite && isHuawei
     });
+    // 华为机型：ZOL 缺少无线充电 / 卫星 / 特色功能时，用华为官网补齐
+    if (isHuawei) {
+      const batVal = (canonical.battery && canonical.battery.value) || '';
+      const satVal = (canonical.satellite && canonical.satellite.value) || '';
+      const featVal = (canonical.features && canonical.features.value) || '';
+      if (!/无线/.test(batVal) || /暂无数据|不支持/.test(satVal) || /暂无数据/.test(featVal)) {
+        await enrichWithOfficial(canonical, modelName, canonical.notes || (canonical.notes = []));
+      }
+    }
     const notes = canonical.notes || [];
     delete canonical.notes;
 
