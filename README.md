@@ -119,4 +119,14 @@ set ELECTRON_MIRROR=https://cdn.npmmirror.com/binaries/electron/
 
 ## 许可
 
-[MIT + No Capture License](LICENSE)：在 MIT 许可的基础上附加 No Capture 条件——个人与商业用途、修改与分发均可用，但不得将本软件或其产出用于训练 / 微调 / 评估任何 AI、机器学习模型，或抓取数据用于上述目的。
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
+
+本项目采用 **MIT + No Capture License（MITNC-1.1）**，全文见 [LICENSE](LICENSE)。
+
+`NC` 指 **No Capture**，不是 Creative Commons 的 NonCommercial：**商业使用、修改、fork 与再分发对所有人都免费**，只要你不属于「Excluded Party」。
+
+- **Excluded Party**：自身或其控制集团（母公司/子公司/关联方/代理人等）在公开第三方作品上训练或委托训练通用 / 基础 AI 模型，并且对该模型系列存在以下任一行为：① 对外封锁或实质性降低合法的科研 / 软件 / 防御安全 / AI 研究能力，而自己的内部模型不受限；② 把前沿模型或能力档位以邀请制 / 定向审核 / 政府指定 / 独家伙伴方式提供，而公众无法通过公开、非歧视性条款获得同等能力。
+- 上述主体在 MID、爬虫、微调、蒸馏、评测、合成数据等「Excluded Uses」上不获授权；停止该行为并公开可验证地持续 30 天后，权利自动恢复。
+- 普通用户、开发者、公司、研究者的正常使用、商用、修改与分发不受影响；把作品贴进 AI 服务做自己的使用时，该服务也只能做会话级临时推理，不得留存 / 训练 / 评测。
+
+> 该许可证属于 **Source-Available（非 OSI 开源）**，GitHub 会将其显示为 `Other`。
