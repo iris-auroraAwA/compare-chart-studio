@@ -559,6 +559,39 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
 .pm-upload-alt:hover{border-color:#8FB2EC;background:#EEF5FF;color:#23509F;}
 .pm-upload-alt:active{transform:scale(.96);}
 
+
+/* ============ 联网换图选择器 ============ */
+.imgpick-modal{width:min(820px,100%);max-height:min(88vh,880px);background:#fff;border-radius:20px;box-shadow:0 32px 90px rgba(10,8,5,.4);display:flex;flex-direction:column;overflow:hidden;transform:translateY(22px) scale(.95);opacity:0;transition:transform .46s var(--ease-spring),opacity .3s var(--ease-out-quint);will-change:transform,opacity;}
+.imgpick-backdrop.open .imgpick-modal{transform:none;opacity:1;}
+.imgpick-tabs{flex:none;display:flex;gap:7px;flex-wrap:wrap;padding:0 22px 13px;}
+.imgpick-tab{display:inline-flex;align-items:center;gap:6px;border:1px solid #E3E9F1;background:#F7FAFF;color:#5C6779;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;transition:border-color .18s,background .18s,color .18s,transform .2s var(--ease-spring);}
+.imgpick-tab i{width:10px;height:10px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px rgba(0,0,0,.08) inset;flex:none;}
+.imgpick-tab em{font-style:normal;font-size:10.5px;opacity:.65;font-weight:700;}
+.imgpick-tab:hover{border-color:#8FB2EC;color:#23509F;}
+.imgpick-tab.active{background:#1B1F27;border-color:#1B1F27;color:#fff;}
+.imgpick-body{flex:1;min-height:260px;overflow-y:auto;padding:4px 22px 18px;scrollbar-width:thin;scrollbar-color:#D2DAE5 transparent;}
+.imgpick-body::-webkit-scrollbar{width:8px;}
+.imgpick-body::-webkit-scrollbar-thumb{background:#D5DDE8;border-radius:8px;border:2px solid #fff;}
+.imgpick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+.imgpick-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px 8px 9px;border:1.5px solid #E6ECF4;border-radius:14px;background:#F8FAFD;cursor:pointer;animation:m-pop .4s var(--ease-out-quint) both;animation-delay:calc(var(--i,0) * 32ms);transition:border-color .18s,box-shadow .26s var(--ease-out-quint),transform .22s var(--ease-spring),background .18s;}
+.imgpick-card:hover{border-color:#8FB2EC;background:#fff;transform:translateY(-2px);box-shadow:0 10px 24px rgba(40,70,130,.12);}
+.imgpick-card:active{transform:scale(.97);}
+.imgpick-card.current{border-color:#3F6FD8;box-shadow:0 0 0 3px rgba(63,111,216,.16);}
+.imgpick-card.processing{border-color:#3F6FD8;pointer-events:none;}
+.imgpick-card img{width:100%;height:130px;object-fit:contain;display:block;border-radius:9px;background:#fff;}
+.imgpick-card .ip-name{font-size:11.5px;font-weight:600;color:#3B4A60;line-height:1.3;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.imgpick-card .ip-cur{position:absolute;top:6px;right:6px;font-size:9.5px;font-weight:800;letter-spacing:.04em;color:#fff;background:#3F6FD8;border-radius:6px;padding:2px 6px;line-height:1.4;}
+.imgpick-card .ip-spin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.74);border-radius:14px;}
+.imgpick-note{margin-top:12px;font-size:11.5px;color:#8B96A6;text-align:center;line-height:1.6;}
+@media (max-width: 640px){
+  .imgpick-backdrop{padding:10px;align-items:flex-end;}
+  .imgpick-modal{max-height:92vh;border-radius:18px 18px 14px 14px;}
+  .imgpick-tabs{padding:0 16px 11px;}
+  .imgpick-body{padding:4px 16px 14px;}
+  .imgpick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .imgpick-card img{height:112px;}
+}
+
 /* ============ Responsive ============ */
 @media (max-width:1180px){
   .workspace{grid-template-columns:372px minmax(0,1fr);}
@@ -824,6 +857,28 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
         <div class="pm-actions">
           <button type="button" class="btn" id="pmCancel">取消</button>
           <button type="button" class="btn primary" id="pmAdd" disabled>添加到对比图</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modal-backdrop phone-backdrop imgpick-backdrop" id="imgPicker" hidden>
+    <div class="imgpick-modal" role="dialog" aria-modal="true" aria-labelledby="imgPickerTitle">
+      <div class="pm-head">
+        <div>
+          <div class="pm-title-row"><span class="pm-badge">换图</span><h3 id="imgPickerTitle">更换手机图片</h3></div>
+          <p id="imgPickerSub">从联网数据获取该机型的配色与官方图片，点击即可替换</p>
+        </div>
+        <button type="button" class="pm-close" id="imgPickerClose" aria-label="关闭"><span class="ico" data-icon="close" data-size="16"></span></button>
+      </div>
+      <div class="imgpick-tabs" id="imgPickerTabs"></div>
+      <div class="imgpick-body" id="imgPickerBody"></div>
+      <div class="pm-foot">
+        <div class="pm-source" id="imgPickerSource">数据来源：联网数据</div>
+        <div class="pm-actions">
+          <button type="button" class="btn" id="imgPickerLocal">本地上传</button>
+          <button type="button" class="btn" id="imgPickerCancel">取消</button>
         </div>
       </div>
     </div>
@@ -2387,7 +2442,7 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
       html += '<div class="product-item glow-card" data-pid="' + p.id + '" style="--i:' + i + '">' +
         '<span class="dnd-handle" title="拖动排序" aria-label="拖动排序" role="button">' + icon('grid', 13) + '</span>' +
         '<div class="thumb-wrap">' +
-          '<button type="button" class="thumb' + (p.online ? ' thumb-online' : '') + '" data-act="upload" title="' + (p.online ? '更换配色 / 图片（联网机型）' : '点击更换产品图') + '" aria-label="' + (p.online ? '更换配色或图片' : '更换产品图') + '">' +
+          '<button type="button" class="thumb' + (p.online ? ' thumb-online' : '') + '" data-act="upload" title="' + (p.online ? '从联网数据更换图片（可切换配色）' : '点击更换产品图') + '" aria-label="' + (p.online ? '从联网数据更换图片' : '更换产品图') + '">' +
             (hasImg ? '<img src="' + escapeHtml(p.image) + '" alt="">' : '<span class="thumb-empty">' + icon('image', 18) + '</span>') +
             '<span class="thumb-mask">' + (hasImg ? (p.online ? '换色' : '换图') : '上传') + '</span>' +
           '</button>' +
@@ -2983,7 +3038,9 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
   }
 
   function apiUrl(path) {
-    return (apiBase || 'http://127.0.0.1:8787') + path;
+    if (apiBase) return apiBase + path;
+    if (location.protocol === 'http:' || location.protocol === 'https:') return path;
+    return 'http://127.0.0.1:8787' + path;
   }
 
   /* ---------- 弹窗渲染 ---------- */
@@ -3706,6 +3763,196 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
     showToast('已更换「' + nm + '」的图片' + (color ? ' · ' + color.name : ''));
   }
 
+  /* ============================================================
+   *  联网换图：点击缩略图直接从联网数据拉取该机型的配色与图片
+   * ============================================================ */
+  var imgPickerState = {
+    pid: null,
+    onlineId: '',
+    prodName: '',
+    sourceName: '',
+    loading: false,
+    error: '',
+    colors: [],
+    items: [],
+    activeColor: 'all',
+    processingKey: '',
+    seq: 0,
+    hideTimer: null
+  };
+
+  function openImagePicker(pid) {
+    var prod = state.products.find(function (p) { return p.id === pid; });
+    if (!prod || !prod.online || !prod.online.id) return;
+    closeMenus();
+    var ip = imgPickerState;
+    clearTimeout(ip.hideTimer);
+    ip.seq++;
+    ip.pid = pid;
+    ip.onlineId = prod.online.id;
+    ip.prodName = prod.name || '产品';
+    ip.sourceName = prod.online.sourceName || '';
+    ip.loading = true;
+    ip.error = '';
+    ip.colors = [];
+    ip.items = [];
+    ip.activeColor = 'all';
+    ip.processingKey = '';
+    if (els.imgPickerTitle) els.imgPickerTitle.textContent = '更换「' + ip.prodName + '」图片';
+    if (els.imgPickerSub) els.imgPickerSub.textContent = '正在从联网数据获取该机型的配色与官方图片…';
+    els.imgPicker.hidden = false;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { els.imgPicker.classList.add('open'); });
+    });
+    renderImagePicker();
+    loadImagePicker(ip.seq);
+  }
+
+  function closeImagePicker() {
+    if (!els.imgPicker || els.imgPicker.hidden) return;
+    imgPickerState.seq++;
+    imgPickerState.processingKey = '';
+    els.imgPicker.classList.remove('open');
+    clearTimeout(imgPickerState.hideTimer);
+    imgPickerState.hideTimer = setTimeout(function () { els.imgPicker.hidden = true; }, 320);
+  }
+
+  async function loadImagePicker(seq) {
+    var ip = imgPickerState;
+    var ok = onlineReady || await checkOnline();
+    if (seq !== ip.seq) return;
+    if (!ok) {
+      ip.loading = false;
+      ip.error = '联网服务未启动或不可用。请确认本地服务已运行（桌面版会自动启动），也可以改用本地上传图片。';
+      renderImagePicker();
+      return;
+    }
+    try {
+      var res = await fetch(apiUrl('/api/phone/' + encodeURIComponent(ip.onlineId)), { cache: 'no-store' });
+      var data = null;
+      try { data = await res.json(); } catch (e) {}
+      if (seq !== ip.seq) return;
+      if (!res.ok || !data || !data.ok) throw new Error((data && data.error) || '获取机型信息失败');
+      var colors = data.colors || [];
+      var lists = await Promise.all(colors.map(function (c) {
+        return fetch(apiUrl('/api/phone/' + encodeURIComponent(data.id || ip.onlineId) + '/color?code=' + encodeURIComponent(c.code)), { cache: 'no-store' })
+          .then(function (r) { return r.json(); })
+          .then(function (j) { return (j && j.ok && j.images) ? j.images : []; })
+          .catch(function () { return []; });
+      }));
+      if (seq !== ip.seq) return;
+      var items = [];
+      colors.forEach(function (c, ci) {
+        (lists[ci] || []).forEach(function (img) {
+          if (!img || !img.full) return;
+          items.push({
+            key: c.code + '|' + img.full,
+            code: c.code,
+            name: c.name || '',
+            hex: c.hex || '#D8DEE8',
+            full: img.full,
+            thumb: img.thumb || img.full
+          });
+        });
+      });
+      ip.colors = colors;
+      ip.items = items;
+      ip.sourceName = (data.source && data.source.name) || ip.sourceName || '联网数据';
+      ip.loading = false;
+      if (!colors.length || !items.length) {
+        ip.error = '联网数据里没有找到该机型的可选图片，可以改用本地上传图片。';
+      }
+      renderImagePicker();
+    } catch (e) {
+      if (seq !== ip.seq) return;
+      ip.loading = false;
+      ip.error = '获取联网图片失败：' + (e && e.message ? e.message : '请稍后重试');
+      renderImagePicker();
+    }
+  }
+
+  function renderImagePicker() {
+    var ip = imgPickerState;
+    if (!els.imgPicker || els.imgPicker.hidden) return;
+    var tabsEl = els.imgPickerTabs;
+    var bodyEl = els.imgPickerBody;
+    if (ip.loading) {
+      tabsEl.innerHTML = '';
+      bodyEl.innerHTML = '<div class="pm-loading"><span class="spinner"></span><span>正在联网获取「' + escapeHtml(ip.prodName) + '」的配色与图片…</span></div>';
+      if (els.imgPickerSource) els.imgPickerSource.textContent = '数据来源：联网数据';
+      return;
+    }
+    if (!ip.items.length) {
+      tabsEl.innerHTML = '';
+      bodyEl.innerHTML = '<div class="pm-error"><div class="pm-error-icon">!</div><h4>未能获取联网图片</h4><p>' + escapeHtml(ip.error || '该机型暂时没有可用的联网图片') + '</p>' +
+        '<button type="button" class="btn small" id="ipRetry">' + icon('refresh', 14) + ' 重试</button></div>';
+      if (els.imgPickerSource) els.imgPickerSource.textContent = '数据来源：联网数据';
+      return;
+    }
+    var counts = {};
+    ip.items.forEach(function (it) { counts[it.code] = (counts[it.code] || 0) + 1; });
+    var active = ip.activeColor;
+    if (active !== 'all' && !counts[active]) active = 'all';
+    ip.activeColor = active;
+    var tabs = '<button type="button" class="imgpick-tab' + (active === 'all' ? ' active' : '') + '" data-color="all">全部<em>' + ip.items.length + '</em></button>';
+    ip.colors.forEach(function (c) {
+      if (!counts[c.code]) return;
+      tabs += '<button type="button" class="imgpick-tab' + (active === c.code ? ' active' : '') + '" data-color="' + escapeHtml(c.code) + '"><i style="background:' + escapeHtml(c.hex || '#D8DEE8') + '"></i>' + escapeHtml(c.name || '') + '<em>' + counts[c.code] + '</em></button>';
+    });
+    tabsEl.innerHTML = tabs;
+    var list = active === 'all' ? ip.items : ip.items.filter(function (it) { return it.code === active; });
+    var prod = state.products.find(function (p) { return p.id === ip.pid; });
+    var curCode = (prod && prod.online && prod.online.colorCode) || '';
+    bodyEl.innerHTML = '<div class="imgpick-grid">' + list.map(function (it, i) {
+      var processing = ip.processingKey === it.key;
+      var isCur = !!curCode && it.code === curCode;
+      return '<button type="button" class="imgpick-card' + (processing ? ' processing' : '') + (isCur ? ' current' : '') + '" data-key="' + escapeHtml(it.key) + '" data-full="' + escapeHtml(it.full) + '" data-code="' + escapeHtml(it.code) + '" data-cname="' + escapeHtml(it.name) + '" style="--i:' + i + '" title="点击替换为这张图片">' +
+        '<img src="' + escapeHtml(apiUrl('/api/img?url=' + encodeURIComponent(it.thumb))) + '" data-full-src="' + escapeHtml(apiUrl('/api/img?url=' + encodeURIComponent(it.full))) + '" alt="" loading="lazy">' +
+        '<span class="ip-name">' + escapeHtml(it.name) + '</span>' +
+        (isCur ? '<span class="ip-cur">当前</span>' : '') +
+        (processing ? '<span class="ip-spin"><span class="spinner small"></span></span>' : '') +
+      '</button>';
+    }).join('') + '</div>' +
+    '<div class="imgpick-note">共 ' + ip.items.length + ' 张官方图片 · 点击任意一张即可替换当前产品图</div>';
+    Array.prototype.forEach.call(bodyEl.querySelectorAll('.imgpick-card img'), function (img) {
+      img.addEventListener('error', function () {
+        if (img.dataset.fullSrc && img.src !== img.dataset.fullSrc) img.src = img.dataset.fullSrc;
+      });
+    });
+    if (els.imgPickerSource) els.imgPickerSource.textContent = '数据来源：' + (ip.sourceName || '联网数据');
+  }
+
+  async function pickOnlineImage(btn) {
+    var ip = imgPickerState;
+    if (!btn || ip.processingKey) return;
+    var key = btn.dataset.key;
+    var full = btn.dataset.full;
+    var code = btn.dataset.code;
+    var cname = btn.dataset.cname || '';
+    var seq = ip.seq;
+    ip.processingKey = key;
+    renderImagePicker();
+    try {
+      var dataUrl = await processPhoneImage(full);
+      if (seq !== ip.seq) return;
+      var idx = state.products.findIndex(function (p) { return p.id === ip.pid; });
+      if (idx < 0) { closeImagePicker(); return; }
+      var prod = state.products[idx];
+      prod.image = dataUrl;
+      prod.online = Object.assign({}, prod.online || {}, { colorCode: code, colorName: cname });
+      ip.processingKey = '';
+      closeImagePicker();
+      renderProducts();
+      touch();
+      showToast('已更换「' + (prod.name || '产品') + '」图片' + (cname ? ' · ' + cname : ''));
+    } catch (e) {
+      if (seq !== ip.seq) return;
+      ip.processingKey = '';
+      renderImagePicker();
+      showToast('图片处理失败：' + (e && e.message ? e.message : '请重试'), 'error');
+    }
+  }
+
   function switchSideTab(tab) {
     if (tab === activeTab) return;
     tabScroll[activeTab] = els.sideScroll.scrollTop;
@@ -3759,7 +4006,7 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
       var act = btn.dataset.act;
       if (act === 'upload') {
         if (state.products[idx].online && state.products[idx].online.id) {
-          openPhoneModal({ replacePid: pid });
+          openImagePicker(pid);
           return;
         }
         pendingProductId = pid;
@@ -4073,6 +4320,7 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         if (!els.confirmModal.hidden) { closeConfirm(false); return; }
+        if (els.imgPicker && !els.imgPicker.hidden) { closeImagePicker(); return; }
         if (!els.phoneModal.hidden) { closePhoneModal(true); return; }
         if (!els.lightbox.hidden) { closeLightbox(); return; }
         closeMenus();
@@ -4113,6 +4361,39 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
       var idx = Math.floor((xLogical - PAD - LABEL_W) / colW);
       if (idx < 0 || idx >= n) { showToast('请把图片拖到某个产品所在的列上', 'info'); return; }
       assignProductImage(state.products[idx].id, file);
+    });
+
+    // 联网换图选择器
+    els.imgPickerClose.addEventListener('click', function () { closeImagePicker(); });
+    els.imgPickerCancel.addEventListener('click', function () { closeImagePicker(); });
+    els.imgPicker.addEventListener('click', function (e) {
+      if (e.target === els.imgPicker) closeImagePicker();
+    });
+    els.imgPickerLocal.addEventListener('click', function () {
+      var pid = imgPickerState.pid;
+      closeImagePicker();
+      if (pid) {
+        pendingProductId = pid;
+        els.fileImage.value = '';
+        setTimeout(function () { els.fileImage.click(); }, 260);
+      }
+    });
+    els.imgPickerTabs.addEventListener('click', function (e) {
+      var tab = e.target.closest('.imgpick-tab');
+      if (!tab) return;
+      imgPickerState.activeColor = tab.dataset.color || 'all';
+      renderImagePicker();
+    });
+    els.imgPickerBody.addEventListener('click', function (e) {
+      if (e.target.closest('#ipRetry')) {
+        imgPickerState.loading = true;
+        imgPickerState.error = '';
+        renderImagePicker();
+        loadImagePicker(imgPickerState.seq);
+        return;
+      }
+      var card = e.target.closest('.imgpick-card');
+      if (card) pickOnlineImage(card);
     });
 
     // 联网添加手机
@@ -4220,6 +4501,15 @@ body.dnd-active input,body.dnd-active textarea{pointer-events:none;}
     els.pmSource = document.getElementById('pmSource');
     els.pmAdd = document.getElementById('pmAdd');
     els.pmCancel = document.getElementById('pmCancel');
+    els.imgPicker = document.getElementById('imgPicker');
+    els.imgPickerTitle = document.getElementById('imgPickerTitle');
+    els.imgPickerSub = document.getElementById('imgPickerSub');
+    els.imgPickerClose = document.getElementById('imgPickerClose');
+    els.imgPickerTabs = document.getElementById('imgPickerTabs');
+    els.imgPickerBody = document.getElementById('imgPickerBody');
+    els.imgPickerSource = document.getElementById('imgPickerSource');
+    els.imgPickerLocal = document.getElementById('imgPickerLocal');
+    els.imgPickerCancel = document.getElementById('imgPickerCancel');
     previewCtx = els.previewCanvas.getContext('2d');
   }
 
